@@ -51,17 +51,20 @@
     { id: 'galeri', t: 'Galeri Foto', i: 'photo_library', all: 1 },
     { id: 'watermark', t: 'Watermark Foto', i: 'branding_watermark', all: 1 },
     { id: 'sewa', t: 'Sewa Perhiasan', i: 'event_available', all: 1 },
+    { id: 'stempel', t: 'Kartu Stempel', i: 'loyalty', all: 1 },
     { id: 'member', t: 'Member', i: 'verified_user' },
     { g: 'Tampilan Link Bio' },
     { id: 'tampilan', t: 'Tampilan & Teks', i: 'tune' },
     { id: 'banner', t: 'Slide Hero', i: 'view_carousel' },
     { id: 'halaman', t: 'Poster & Widget Halaman', i: 'wallpaper' },
+    { id: 'info', t: 'Beranda Desktop & Info', i: 'desktop_windows' },
     { id: 'popup', t: 'Pop-up Promo', i: 'campaign' },
     { id: 'bayar', t: 'Rekening & QRIS', i: 'account_balance_wallet' },
     { id: 'cabang', t: 'Cabang & Sosmed', i: 'storefront' },
     { id: 'layanan', t: 'Halaman Layanan', i: 'build_circle' },
     { g: 'Pemasaran' },
     { id: 'notif', t: 'WhatsApp & Notifikasi', i: 'forum' },
+    { id: 'jadwal', t: 'Jadwal Share WA', i: 'schedule_send' },
     { id: 'crm', t: 'CRM Kontak', i: 'contacts' },
     { g: 'Sistem' },
     { id: 'sistem', t: 'Backend GAS & Database', i: 'dns' },
@@ -175,6 +178,7 @@
   // setiap lembar edit yang ditutup → halaman di belakangnya langsung diperbarui (tanpa perlu muat ulang browser)
   new MutationObserver(() => { if (pendRefresh && shellBuilt && A.cur === 'admin' && !document.querySelector('.overlay')) { pendRefresh = false; show(view, true); } }).observe(document.body, { childList: true });
   function show(v, fromRefresh) {
+    stopScan();
     if (!el || !shellBuilt) return;
     setTimeout(badgeNotif, 60);
     const inBn = BNAV().some(b => b[0] === v);
@@ -196,7 +200,7 @@
   VIEWS.menu = function (m) {
     const groups = []; let cur = { g: 'Utama', it: [] }; groups.push(cur);
     MENU.forEach(x => { if (x.hide) return; if (x.g) { if (!isSA() && x.g !== 'Toko Emas') return; cur = { g: x.g, it: [] }; groups.push(cur); return; } if (x.all || isSA()) cur.it.push(x); });
-    const DESK = { beranda: 'Ringkasan & statistik', produk: 'Tambah, edit, stok & harga', emas: 'Harga per kadar, manual / otomatis', bid: 'Sesi tawar live, pemenang & kode', chat: 'Balas chat, bot otomatis & asisten AI', halaman: 'Poster tiap halaman, widget harga & banner promo', lelang: 'Promo cepat, booking & tukar kode', galeri: 'Custom, Pre-Order, Ready Stock, Perak & galeri baru', watermark: 'Logo/teks otomatis di setiap foto', sistem: 'Status API, kapasitas, backup & pemulihan', sewa: 'Pengajuan sewa member', member: 'Verifikasi KTP, nota & lelang', tampilan: 'Bagian, menu, warna & teks', banner: 'Foto promo bergeser', popup: 'Gambar pop-up saat dibuka', bayar: 'Rekening & QRIS', cabang: 'Outlet, WA & sosmed', layanan: 'Halaman layanan', notif: 'Blast & notifikasi WA', crm: 'Data kontak pelanggan', pengguna: 'Akun admin outlet', migrasi: 'Impor data lama', log: 'Riwayat perubahan', akun: 'Profil & ganti sandi' };
+    const DESK = { beranda: 'Ringkasan & statistik', produk: 'Tambah, edit, stok & harga', emas: 'Harga per kadar, manual / otomatis', bid: 'Sesi tawar live, pemenang & kode', chat: 'Balas chat, bot otomatis & asisten AI', halaman: 'Poster tiap halaman, widget harga & banner promo', info: 'Tampilan PC, Tentang Kami, Syarat & Privasi', stempel: 'Scan QR pelanggan, tambah stempel & tukar hadiah', jadwal: 'Bagikan produk/galeri otomatis ke grup & pelanggan WA', lelang: 'Promo cepat, booking & tukar kode', galeri: 'Custom, Pre-Order, Ready Stock, Perak & galeri baru', watermark: 'Logo/teks otomatis di setiap foto', sistem: 'Status API, kapasitas, backup & pemulihan', sewa: 'Pengajuan sewa member', member: 'Verifikasi KTP, nota & lelang', tampilan: 'Bagian, menu, warna & teks', banner: 'Foto promo bergeser', popup: 'Gambar pop-up saat dibuka', bayar: 'Rekening & QRIS', cabang: 'Outlet, WA & sosmed', layanan: 'Halaman layanan', notif: 'Blast & notifikasi WA', crm: 'Data kontak pelanggan', pengguna: 'Akun admin outlet', migrasi: 'Impor data lama', log: 'Riwayat perubahan', akun: 'Profil & ganti sandi' };
     m.innerHTML = '<div class="adm-me"><span class="avatar-i">' + esc((A.user.nama || 'A').slice(0, 1).toUpperCase()) + '</span><div class="grow"><b class="ell">' + esc(A.user.nama) + '</b><span class="muted tiny">' + (isSA() ? 'Superadmin' : 'Admin ' + cabNama(A.user.cabang)) + '</span></div><a class="btn btn-ghost btn-sm" href="#/akun">' + I('person') + 'Akun</a></div>' +
       groups.filter(g => g.it.length).map(g => '<div class="adm-grp">' + esc(g.g) + '</div><div class="adm-tiles">' + g.it.map(x => '<a href="#/' + x.id + '">' + I(x.i) + '<b>' + esc(x.t) + '</b><small>' + esc(DESK[x.id] || '') + '</small></a>').join('') + '</div>').join('') +
       '<div class="adm-grp">Lainnya</div><div class="adm-tiles"><a href="' + SITUS() + '" target="_blank">' + I('open_in_new') + '<b>Lihat Link Bio</b><small>Buka halaman publik</small></a><button data-nk-license>' + I('key') + '<b>Lisensi</b><small>Aktivasi template</small></button>' +
@@ -1195,6 +1199,263 @@
       if (String(d[k + '_on']).toUpperCase() === 'YA' && !d[k + '_img']) return A.toast('Unggah gambar poster dulu', 'err');
       const r = await saveSet(d, f.querySelector('[data-go]')); if (r.success) { A.toast('Poster disimpan'); VIEWS.halaman(m); } }; });
   };
+  /* ======================= v7: BERANDA DESKTOP & HALAMAN INFO ======================= */
+  VIEWS.info = function (m) {
+    const s = vals(), D = A.INFO_DEF || {};
+    const L = [{ k: 'desktop_landing', t: 'Aktifkan beranda khusus desktop (layar ≥ 1024 px)', type: 'switch', yaTidak: 1, hint: 'Tampilan HP tidak berubah. Saat dimatikan, PC memakai tampilan link bio biasa.' },
+      { k: 'dl_judul', t: 'Judul besar', ph: s.nama_toko || 'Nama toko' }, { k: 'dl_sub', t: 'Kalimat pembuka', type: 'textarea', rows: 2, ph: s.tagline || '' },
+      { k: 'info_tentang_ringkas', t: 'Ringkasan toko (footer & jawaban chat)', type: 'textarea', rows: 2 }];
+    const P = [['tentang', 'Tentang Kami', 'storefront'], ['syarat', 'Syarat & Ketentuan', 'gavel'], ['privasi', 'Kebijakan Privasi', 'shield']];
+    m.innerHTML = head('Beranda Desktop & Info') +
+      '<div class="panel"><div class="panel-h"><h3>' + I('desktop_windows') + 'Beranda desktop profesional</h3><a class="btn btn-soft btn-sm" href="../#/" target="_blank" rel="noopener">' + I('open_in_new') + 'Lihat</a></div><form class="f" data-l>' + form(L, s) + '<button class="btn btn-ink btn-block mt8" data-go>' + I('save') + 'Simpan</button></form></div>' +
+      '<div class="panel"><div class="panel-h"><h3>' + I('article') + 'Halaman info</h3></div><p class="muted small" style="margin-top:0">Format sederhana: baris diawali <b>## </b> = judul, <b>- </b> = poin. Kata {toko}, {wa}, {alamat} terisi otomatis. Kosongkan untuk memakai teks bawaan.</p>' +
+      '<div class="row wrap" style="gap:6px;margin-bottom:8px">' + form([{ k: 'info_tautan_tampil', t: 'Tautan info di bawah link bio (HP)', type: 'switch', yaTidak: 1 }], { info_tautan_tampil: s.info_tautan_tampil || 'YA' }) + '</div>' +
+      P.map(([k, n, ic]) => '<details class="pst"><summary><span class="pst-th">' + I(ic) + '</span><span class="grow"><b>' + esc(s['info_' + k + '_judul'] || n) + '</b><small class="muted"> · ' + (s['info_' + k] ? 'teks sendiri' : 'teks bawaan') + '</small></span>' + I('expand_more') + '</summary>' +
+        '<form class="f" data-ik="' + k + '">' + form([{ k: 'info_' + k + '_judul', t: 'Judul halaman', ph: n }].concat(k === 'tentang' ? [{ k: 'info_tentang_foto', t: 'Foto toko (opsional)', type: 'image', folder: 'Banner' }] : [{ k: 'info_' + k + '_tgl', t: 'Tanggal berlaku', ph: 'mis. 10 Desember 2026', half: 1 }]).concat([{ k: 'info_' + k, t: 'Isi halaman', type: 'textarea', rows: 12 }]), Object.assign({}, s, { ['info_' + k]: s['info_' + k] || D[k] || '' })) +
+        '<div class="row" style="gap:8px"><button class="btn btn-ink btn-sm" data-go>' + I('save') + 'Simpan</button><button type="button" class="btn btn-soft btn-sm" data-def>' + I('restart_alt') + 'Pakai teks bawaan</button><a class="btn btn-soft btn-sm" href="../#/' + k + '" target="_blank" rel="noopener">' + I('visibility') + 'Lihat</a></div></form></details>').join('') + '</div>';
+    const lf = m.querySelector('[data-l]');
+    lf.onsubmit = async e => { e.preventDefault(); const r = await saveSet(read(lf, L), lf.querySelector('[data-go]')); if (r.success) A.toast('Beranda desktop disimpan'); };
+    const tt = m.querySelector('[name="info_tautan_tampil"]'); if (tt) tt.onchange = () => saveSet({ info_tautan_tampil: tt.checked ? 'YA' : 'TIDAK' });
+    m.querySelectorAll('form[data-ik]').forEach(f => { bindUploads(f); const k = f.dataset.ik;
+      f.querySelector('[data-def]').onclick = () => { f.querySelector('[name="info_' + k + '"]').value = D[k] || ''; A.toast('Teks bawaan dimuat — tekan Simpan'); };
+      f.onsubmit = async e => { e.preventDefault(); const sp = [{ k: 'info_' + k + '_judul' }, { k: 'info_tentang_foto' }, { k: 'info_' + k + '_tgl' }, { k: 'info_' + k }], d = read(f, sp);
+        if (d['info_' + k] === (D[k] || '')) d['info_' + k] = '';
+        const r = await saveSet(d, f.querySelector('[data-go]')); if (r.success) A.toast('Halaman disimpan'); }; });
+  };
+  /* ======================= v7: KARTU STEMPEL (kasir + pelanggan + pengaturan) ======================= */
+  let stpTab = 'kasir', stpScan = null, stpSel = null, stpF = 'semua';
+  const situsDasar = () => { const h = location.href.split('#')[0].split('?')[0]; return /\/admin\/?(index\.html)?$/.test(h) ? h.replace(/admin\/?(index\.html)?$/, '') : /\/p\/admin(\.html)?$/.test(h) ? location.origin + '/' : h.replace(/[^/]*$/, ''); };
+  const dots = (st, cfg) => { const hd = {}; (cfg.hadiah || []).forEach(h => hd[h.n] = 1); return '<div class="kas-dots">' + Array.from({ length: cfg.slot }, (x, i) => '<i class="' + (i < st.saldo ? 'on' : '') + (hd[i + 1] ? ' gift' : '') + '">' + (hd[i + 1] ? I('redeem') : i < st.saldo ? I('check') : '') + '</i>').join('') + '</div>'; };
+  function stopScan() { if (stpScan) { try { stpScan.stop(); } catch (e) { } stpScan = null; } }
+  VIEWS.stempel = function (m) {
+    stopScan();
+    const tabs = [['kasir', 'Scan & Stempel', 'qr_code_scanner'], ['pelanggan', 'Pelanggan & Sapa', 'groups']].concat(isSA() ? [['setelan', 'Pengaturan & QR Toko', 'settings']] : []);
+    if (!tabs.some(t => t[0] === stpTab)) stpTab = 'kasir';
+    m.innerHTML = head('Kartu Stempel') + '<div class="tabs" role="tablist">' + tabs.map(t => '<button data-t="' + t[0] + '"' + (t[0] === stpTab ? ' class="on"' : '') + '>' + I(t[2]) + t[1] + '</button>').join('') + '</div><div data-tb></div>';
+    m.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; stpTab = b.dataset.t; stopScan(); m.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); tab(); };
+    const tab = () => { const box = m.querySelector('[data-tb]'); ({ kasir: stpKasir, pelanggan: stpPelanggan, setelan: stpSetelan })[stpTab](box, m); };
+    tab();
+  };
+  function stpKasir(box) {
+    const s = vals();
+    if (String(s.stempel_aktif).toUpperCase() !== 'YA') { box.innerHTML = '<div class="note">' + I('info') + '<div>Program kartu stempel belum aktif. ' + (isSA() ? 'Aktifkan di tab <b>Pengaturan & QR Toko</b>.' : 'Minta superadmin mengaktifkan.') + '</div></div>'; return; }
+    box.innerHTML = '<div class="panel"><div class="panel-h"><h3>' + I('qr_code_scanner') + 'Scan QR kartu pelanggan</h3></div>' +
+      '<div data-cam></div><button class="btn btn-ink btn-block" data-cambtn>' + I('photo_camera') + 'Buka kamera & scan</button>' +
+      '<form class="row mt12" data-cari style="gap:8px"><input class="inp grow" name="q" placeholder="Atau ketik no. HP / nama pelanggan" autocomplete="off" style="min-width:0"><button class="btn btn-soft" data-go>' + I('search') + 'Cari</button></form>' +
+      '<p class="muted small" style="margin:8px 0 0">Pelanggan baru? Minta scan <b>QR Toko</b> di meja kasir, daftar, lalu tunjukkan QR kartunya.</p></div><div data-hasil></div>';
+    const hasil = box.querySelector('[data-hasil]');
+    const tampil = (list, cfg) => {
+      if (!list.length) { hasil.innerHTML = '<div class="empty">' + I('person_search') + '<p>Pelanggan tidak ditemukan. Pastikan sudah daftar member.</p></div>'; return; }
+      if (list.length === 1) return panelMember(hasil, list[0], cfg);
+      hasil.innerHTML = '<div class="panel"><div class="list">' + list.map((x, i) => '<button class="li" data-i="' + i + '"><span class="avatar-i">' + I('person') + '</span><div class="grow"><b class="ell">' + esc(x.nama) + '</b><div class="meta">' + esc(x.hp) + ' · ' + x.state.saldo + '/' + cfg.slot + ' stempel</div></div>' + I('chevron_right') + '</button>').join('') + '</div></div>';
+      hasil.querySelectorAll('[data-i]').forEach(b => b.onclick = () => panelMember(hasil, list[+b.dataset.i], cfg));
+    };
+    const cari = async (data, btn) => { const r = await call('stp.cari', data, btn, { silent: 1 }); if (r.success) tampil(r.data.hasil, r.data.cfg); };
+    const f = box.querySelector('[data-cari]');
+    f.onsubmit = e => { e.preventDefault(); const q = f.q.value.trim(); if (q.length < 3) return A.toast('Ketik minimal 3 huruf/angka', 'err'); cari({ q }, f.querySelector('[data-go]')); };
+    box.querySelector('[data-cambtn]').onclick = async ev => {
+      const b = ev.currentTarget; if (stpScan) { stopScan(); box.querySelector('[data-cam]').innerHTML = ''; b.innerHTML = I('photo_camera') + 'Buka kamera & scan'; return; }
+      b.innerHTML = I('stop_circle') + 'Tutup kamera';
+      stpScan = await mulaiScan(box.querySelector('[data-cam]'), kode => { stopScan(); box.querySelector('[data-cam]').innerHTML = ''; b.innerHTML = I('photo_camera') + 'Scan pelanggan berikutnya'; if (navigator.vibrate) navigator.vibrate(60); cari({ kode }); });
+      if (!stpScan) b.innerHTML = I('photo_camera') + 'Buka kamera & scan';
+    };
+    if (stpSel) { const x = stpSel; stpSel = null; cari({ q: x }); }
+  }
+  /* pemindai QR: BarcodeDetector (Android/Chrome) → cadangan jsQR (iPhone) */
+  async function mulaiScan(wrap, onKode) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { A.toast('Kamera tidak tersedia di perangkat/browser ini. Gunakan pencarian nomor HP.', 'err'); return null; }
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); }
+    catch (e) { A.toast('Izin kamera ditolak. Izinkan kamera di browser, atau cari dengan nomor HP.', 'err'); return null; }
+    wrap.innerHTML = '<div class="kas-scan mt8"><video playsinline muted autoplay></video></div><p class="muted small center" style="margin:6px 0 10px">Arahkan ke QR di HP pelanggan</p>';
+    const v = wrap.querySelector('video'); v.srcObject = stream; try { await v.play(); } catch (e) { }
+    let aktif = true, det = null;
+    if ('BarcodeDetector' in window) { try { det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { det = null; } }
+    if (!det && !window.jsQR) await new Promise(r => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js'; s.onload = s.onerror = r; document.head.appendChild(s); });
+    const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+    const loop = async () => {
+      if (!aktif) return;
+      try {
+        let teks = '';
+        if (det) { const r = await det.detect(v); if (r && r[0]) teks = r[0].rawValue; }
+        else if (window.jsQR && v.videoWidth) { cv.width = v.videoWidth; cv.height = v.videoHeight; cx.drawImage(v, 0, 0); const q = jsQR(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height); if (q) teks = q.data; }
+        if (teks) { if (/STP\./.test(teks)) { aktif = false; onKode(teks); return; } A.toast('Itu bukan QR kartu stempel', 'err'); }
+      } catch (e) { }
+      setTimeout(loop, 220);
+    };
+    loop();
+    return { stop() { aktif = false; stream.getTracks().forEach(t => t.stop()); } };
+  }
+  function panelMember(box, x, cfg) {
+    const st = x.state, ini = String(x.nama || '?').trim().charAt(0).toUpperCase();
+    box.innerHTML = '<div class="panel"><div class="kas-mem"><span class="av">' + esc(ini) + '</span><div class="grow"><b style="font:700 16px var(--f-head)">' + esc(x.nama) + '</b><div class="muted small">' + esc(x.hp) + ' · ' + (st.terakhir ? 'terakhir ' + (st.hari === 0 ? 'hari ini' : st.hari + ' hari lalu') : 'belum pernah') + ' · ' + (st.kunjungan || 0) + ' kunjungan</div></div>' +
+      '<div style="text-align:right"><b style="font:800 26px var(--f-head);color:var(--amber-ink)">' + st.saldo + '</b><span class="muted">/' + cfg.slot + '</span></div></div>' + dots(st, cfg) +
+      (st.siap.length ? '<div class="note ok">' + I('celebration') + '<div><b>Hadiah siap ditukar</b><div class="row wrap mt8" style="gap:6px">' + st.siap.map(h => '<button class="btn btn-amber btn-sm" data-tukar="' + h.n + '">' + I('redeem') + 'Tukar: ' + esc(h.label) + '</button>').join('') + '</div></div></div>'
+        : st.berikut ? '<p class="muted small" style="margin:0 0 10px">Tinggal <b>' + st.berikut.sisa + '</b> stempel lagi → ' + esc(st.berikut.label) + '</p>' : '') +
+      '<div class="row" style="gap:8px;margin-top:8px"><select class="inp" data-jml style="width:84px">' + [1, 2, 3].map(n => '<option value="' + n + '">+' + n + '</option>').join('') + '</select><input class="inp grow" data-cat placeholder="Catatan (opsional, mis. no. nota)" style="min-width:0"></div>' +
+      '<button class="btn btn-amber btn-block btn-lg mt8" data-plus>' + I('add_circle') + 'Tambah Stempel</button>' +
+      '<div class="row wrap mt8" style="gap:6px"><button class="btn btn-ghost btn-sm" data-rw>' + I('history') + 'Riwayat</button>' + (isSA() ? '<button class="btn btn-ghost btn-sm" data-kor>' + I('edit_note') + 'Koreksi / pindah kartu kertas</button>' : '') + waBtn(x.hp, 'Halo kak ' + String(x.nama).split(' ')[0] + ', terima kasih sudah berbelanja di ' + ((B().settings || {}).nama_toko || '') + '. Kartu stempel kakak sekarang ' + st.saldo + '/' + cfg.slot + '.', 'Kirim info') + '</div></div>';
+    const plus = async (paksa) => {
+      const btn = box.querySelector('[data-plus]');
+      const r = await A.api('stp.tambah', { member_id: x.id, jumlah: +box.querySelector('[data-jml]').value, catatan: box.querySelector('[data-cat]').value, paksa: !!paksa });
+      if (!r.success) {
+        if (r.data && r.data.code === 'JEDA') { if (await A.confirm(r.message + '\n\nTetap tambahkan stempel?', 'Ya, ada transaksi baru')) plus(true); return; }
+        return A.toast(r.message, 'err');
+      }
+      if (A.sound) A.sound('ok'); if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
+      A.toast('✓ ' + r.message + (r.data.hadiahBaru.length ? ' · 🎁 hadiah terbuka!' : ''));
+      x.state = r.data.state; panelMember(box, x, cfg); btn.blur();
+    };
+    box.querySelector('[data-plus]').onclick = () => plus(false);
+    box.querySelectorAll('[data-tukar]').forEach(b => b.onclick = async () => {
+      const h = st.siap.find(z => z.n === +b.dataset.tukar);
+      if (!(await A.confirm('Tukar hadiah "' + h.label + '" untuk ' + x.nama + '?' + (h.n >= cfg.slot ? '\nKartu akan dimulai dari awal.' : ''), 'Tukar sekarang'))) return;
+      const r = await call('stp.tukar', { member_id: x.id, n: h.n }, b); if (r.success) { x.state = r.data.state; panelMember(box, x, cfg); }
+    });
+    box.querySelector('[data-rw]').onclick = async () => {
+      const r = await A.api('stp.riwayat', { member_id: x.id }); if (!r.success) return A.toast(r.message, 'err');
+      A.sheet('<div class="list">' + (r.data.riwayat.length ? r.data.riwayat.map(z => '<div class="li"><span class="avatar-i">' + I(z.jenis === 'TUKAR' ? 'redeem' : z.jenis === 'KOREKSI' ? 'edit_note' : 'add_circle') + '</span><div class="grow"><b class="ell">' + (z.jenis === 'TUKAR' ? 'Tukar: ' + esc(z.hadiah) : (z.jumlah > 0 ? '+' : '') + z.jumlah + ' stempel' + (z.jenis === 'KOREKSI' ? ' (koreksi)' : '')) + '</b><div class="meta">' + esc([new Date(z.waktu).toLocaleString('id-ID'), z.kasir, z.cabang, z.catatan].filter(Boolean).join(' · ')) + '</div></div></div>').join('') : '<div class="empty"><p>Belum ada riwayat.</p></div>') + '</div>', { title: 'Riwayat · ' + x.nama });
+    };
+    const kb = box.querySelector('[data-kor]'); if (kb) kb.onclick = () => {
+      const o = A.sheet('<form class="f"><p class="muted" style="margin:0">Tambah (mis. <b>6</b>) atau kurangi (mis. <b>-1</b>) stempel. Untuk memindahkan kartu kertas lama, isi jumlah stempelnya & tulis alasannya.</p><div class="fld"><label>Jumlah</label><input name="jumlah" inputmode="numeric" required></div><div class="fld"><label>Alasan (wajib)</label><input name="catatan" required placeholder="Pindahan kartu kertas"></div><button class="btn btn-ink btn-block" data-s>' + I('save') + 'Simpan koreksi</button></form>', { title: 'Koreksi stempel' });
+      const f = o.querySelector('form'); f.onsubmit = async e => { e.preventDefault(); const r = await call('stp.koreksi', { member_id: x.id, jumlah: f.jumlah.value, catatan: f.catatan.value }, f.querySelector('[data-s]')); if (r.success) { o.close(); x.state = r.data.state; panelMember(box, x, cfg); } };
+    };
+  }
+  async function stpPelanggan(box, m) {
+    box.innerHTML = '<div class="skel" style="height:220px"></div>';
+    const r = await A.api('stp.daftar', {}); if (!box.isConnected) return;
+    if (!r.success) { box.innerHTML = '<div class="note red">' + esc(r.message) + '</div>'; return; }
+    const d = r.data, k = d.ringkas, mx = Math.max(1, ...d.harian.map(x => x.n));
+    box.innerHTML = '<div class="kpis"><div class="kpi dark"><span>' + I('loyalty') + 'Pemegang kartu</span><b>' + k.pemegang + '</b><small>pelanggan aktif</small></div><div class="kpi"><span>' + I('hourglass_bottom') + 'Lama tak mampir</span><b>' + k.lama + '</b><small>≥ ' + d.cfg.lamaHari + ' hari</small></div>' +
+      '<div class="kpi"><span>' + I('redeem') + 'Hadiah siap</span><b>' + k.siap + '</b><small>belum ditukar</small></div><div class="kpi"><span>' + I('add_circle') + 'Stempel bulan ini</span><b>' + k.stempelBulan + '</b><small>' + k.tukarBulan + ' hadiah ditukar</small></div></div>' +
+      '<div class="panel"><div class="panel-h"><h3>' + I('bar_chart') + 'Stempel per hari (14 hari)</h3></div><div class="kas-bars">' + d.harian.map(x => '<div title="' + esc(x.tgl) + ': ' + x.n + '"><b>' + (x.n || '') + '</b><i style="height:' + Math.round(x.n / mx * 64) + 'px"></i><small>' + x.tgl.slice(8) + '</small></div>').join('') + '</div></div>' +
+      '<div class="panel"><div class="panel-h"><h3>' + I('groups') + 'Pelanggan</h3></div><div class="row wrap" style="gap:6px;margin-bottom:10px">' + [['semua', 'Semua'], ['lama', 'Lama tidak mampir'], ['siap', 'Hadiah siap']].map(f => '<button class="chip' + (f[0] === stpF ? ' on' : '') + '" data-f="' + f[0] + '">' + f[1] + '</button>').join('') + '<input class="inp" data-q placeholder="Cari nama / HP" style="flex:1;min-width:140px;width:auto"></div><div class="list" data-l></div></div>';
+    const draw = () => {
+      const q = box.querySelector('[data-q]').value.toLowerCase();
+      const L = d.rows.filter(x => (stpF === 'semua' || (stpF === 'lama' ? x.lama : x.state.siap.length)) && (!q || (x.nama + ' ' + x.hp).toLowerCase().indexOf(q) > -1));
+      box.querySelector('[data-l]').innerHTML = L.length ? L.slice(0, 300).map(x => '<div class="li"><span class="avatar-i"' + (x.lama ? ' style="background:var(--danger-soft);color:var(--danger)"' : '') + '>' + I(x.lama ? 'hourglass_bottom' : x.state.siap.length ? 'redeem' : 'person') + '</span><div class="grow"><b class="ell">' + esc(x.nama) + '</b><div class="meta">' + x.state.saldo + '/' + d.cfg.slot + ' stempel · ' + (x.state.hari === null ? 'belum ada kunjungan' : x.state.hari === 0 ? 'mampir hari ini' : x.state.hari + ' hari lalu') + (x.state.berikut ? ' · kurang ' + x.state.berikut.sisa + ' → ' + esc(x.state.berikut.label) : '') + '</div></div>' +
+        '<div class="row" style="gap:6px">' + waBtn(x.hp, x.sapa, 'Sapa') + '<button class="btn btn-ghost btn-sm" data-buka="' + esc(x.hp) + '">' + I('open_in_new') + '</button></div></div>').join('') : '<div class="empty">' + I('groups') + '<p>Belum ada pelanggan di daftar ini.</p></div>';
+      box.querySelectorAll('[data-buka]').forEach(b => b.onclick = () => { stpSel = b.dataset.buka; stpTab = 'kasir'; VIEWS.stempel(m); });
+    };
+    box.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { stpF = b.dataset.f; box.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+    box.querySelector('[data-q]').oninput = draw; draw();
+  }
+  function stpSetelan(box) {
+    const s = Object.assign({ stempel_aktif: 'TIDAK', stempel_judul: 'Kartu Stempel Digital', stempel_hadiah: '5|Gratis cuci emas\n10|Potongan 10% perhiasan\n15|Souvenir eksklusif', stempel_jeda_jam: '12', stempel_lama_hari: '21', stempel_ikon: 'diamond', stempel_warna: '#B8892B',
+      stempel_info: 'Dapatkan 1 stempel setiap transaksi. Tunjukkan QR kartu ini ke kasir.', stempel_sapa: 'Halo kak {nama} 👋\nKami kangen nih di {toko}. Kartu stempel kakak sudah {saldo}/{slot} — tinggal {sisa} stempel lagi untuk dapat *{hadiah}* 🎁\nYuk mampir lagi ya!', stempel_notif: 'TIDAK' }, vals());
+    ['stempel_hadiah', 'stempel_sapa', 'stempel_info', 'stempel_judul'].forEach(k => { if (!vals()[k]) s[k] = s[k]; });
+    const SP = [{ k: 'stempel_aktif', t: 'Aktifkan program kartu stempel', type: 'switch', yaTidak: 1, hint: 'Menu Kartu Stempel muncul untuk pelanggan' },
+      { k: 'stempel_judul', t: 'Nama program', half: 1 }, { k: 'stempel_ikon', t: 'Ikon stempel', type: 'select', half: 1, opts: [['diamond', 'Berlian'], ['star', 'Bintang'], ['favorite', 'Hati'], ['workspace_premium', 'Medali'], ['auto_awesome', 'Kilau'], ['local_florist', 'Bunga']] },
+      { k: 'stempel_hadiah', t: 'Hadiah (satu per baris: jumlah|hadiah)', type: 'textarea', rows: 4, hint: 'Contoh 5|Gratis cuci emas. Angka terbesar = jumlah kotak di kartu (maks. 30); kartu mulai baru setelah hadiah terakhir ditukar.' },
+      { k: 'stempel_jeda_jam', t: 'Batas stempel per pelanggan', type: 'select', half: 1, opts: [['0', 'Tanpa batas'], ['6', '1× per 6 jam'], ['12', '1× per 12 jam'], ['20', '1× per hari']] },
+      { k: 'stempel_lama_hari', t: 'Dianggap "lama tidak mampir"', type: 'select', half: 1, opts: ['14', '21', '30', '45', '60'].map(x => [x, x + ' hari'])  },
+      { k: 'stempel_warna', t: 'Warna kartu (hex)', ph: '#B8892B', half: 1 }, { k: 'stempel_notif', t: 'Kirim WA otomatis ke pelanggan saat dapat stempel', type: 'switch', yaTidak: 1, hint: 'Butuh WhatsApp (Fonnte) aktif' },
+      { k: 'stempel_info', t: 'Keterangan di kartu', type: 'textarea', rows: 2 },
+      { k: 'stempel_sapa', t: 'Template pesan "Sapa" (pelanggan lama tidak mampir)', type: 'textarea', rows: 4, hint: 'Kata otomatis: {nama} {toko} {saldo} {slot} {sisa} {hadiah}' }];
+    const url = situsDasar() + '#/stempel';
+    box.innerHTML = '<div class="panel"><div class="panel-h"><h3>' + I('settings') + 'Pengaturan kartu</h3><a class="btn btn-soft btn-sm" href="' + esc(url) + '" target="_blank" rel="noopener">' + I('visibility') + 'Lihat kartu</a></div><form class="f" data-s>' + form(SP, s) + '<button class="btn btn-ink btn-block mt8" data-go>' + I('save') + 'Simpan</button></form></div>' +
+      '<div class="panel"><div class="panel-h"><h3>' + I('qr_code_2') + 'QR Toko untuk meja kasir</h3><button class="btn btn-soft btn-sm" data-print>' + I('print') + 'Cetak</button></div><p class="muted small" style="margin-top:0">Cetak & pasang di meja kasir. Pelanggan scan → daftar member → kartu stempel digital langsung jadi.</p>' +
+      '<div class="stp-poster" data-poster><small style="letter-spacing:.1em;text-transform:uppercase;opacity:.7">' + esc(s.nama_toko || '') + '</small><h3>' + esc(s.stempel_judul) + '</h3><div style="opacity:.85;font-size:13px">Scan untuk daftar & kumpulkan stempel tiap belanja</div><div class="q">' + (window.QR ? QR.svg(url, { ecl: 'M' }) : '') + '</div><div style="font-size:12px;opacity:.75">' + esc(url.replace(/^https?:\/\//, '')) + '</div></div></div>' +
+      '<div class="panel"><div class="panel-h"><h3>' + I('help') + 'Panduan singkat kasir</h3></div><ol class="muted small" style="margin:0;padding-left:18px;line-height:1.8"><li>Pelanggan baru scan <b>QR Toko</b> → daftar dengan nama & WhatsApp.</li><li>Saat bayar, buka <b>Kartu Stempel → Scan & Stempel</b>, scan QR di HP pelanggan → <b>Tambah Stempel</b>.</li><li>Jika hadiah terbuka, tombol <b>Tukar</b> muncul → klik setelah hadiah diberikan.</li><li>Pemilik memantau tab <b>Pelanggan & Sapa</b> → tekan <b>Sapa</b> untuk mengirim pesan WhatsApp siap kirim.</li><li>Kartu kertas lama? Gunakan <b>Koreksi</b> untuk memindahkan jumlah stempelnya.</li></ol></div>';
+    const f = box.querySelector('[data-s]');
+    f.onsubmit = async e => { e.preventDefault(); const d = read(f, SP);
+      if (!String(d.stempel_hadiah).split('\n').some(b => /^\s*\d{1,2}\s*[|:=-]\s*\S/.test(b))) return A.toast('Isi minimal satu hadiah, format 5|Gratis cuci emas', 'err');
+      const r = await saveSet(d, f.querySelector('[data-go]')); if (r.success) A.toast('Pengaturan kartu stempel disimpan'); };
+    box.querySelector('[data-print]').onclick = () => {
+      const w = window.open('', '_blank'); if (!w) return A.toast('Izinkan pop-up untuk mencetak', 'err');
+      w.document.write('<!doctype html><meta charset="utf-8"><title>QR Kartu Stempel</title><style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0}.p{width:320px;padding:28px;border-radius:24px;text-align:center;color:#FFF7E6;background:#2B2113;-webkit-print-color-adjust:exact;print-color-adjust:exact}.p h3{color:#fff;font-size:22px;margin:6px 0}.q{background:#fff;padding:12px;border-radius:16px;margin:14px auto;width:230px}.q svg{width:100%;height:auto;display:block}</style><div class="p">' + box.querySelector('[data-poster]').innerHTML + '</div><script>setTimeout(function(){print()},300)<\/script>');
+      w.document.close();
+    };
+  }
+
+  /* ======================= v7: JADWAL SHARE WHATSAPP ======================= */
+  const HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+  const SUMBER = { produk: ['diamond', 'Produk'], galeri: ['photo_library', 'Foto galeri'], promo: ['campaign', 'Promo / slide'], teks: ['notes', 'Teks saja'] };
+  let jdwData = null;
+  VIEWS.jadwal = async function (m) {
+    m.innerHTML = head('Jadwal Share WhatsApp') + '<div data-jb><div class="skel" style="height:260px"></div></div>';
+    const r = await A.api('jdw.data'); if (!m.isConnected) return;
+    if (!r.success) { m.querySelector('[data-jb]').innerHTML = '<div class="note red">' + esc(r.message) + '</div>'; return; }
+    jdwData = r.data; jdwGambar(m);
+  };
+  function jdwGambar(m) {
+    const d = jdwData, box = m.querySelector('[data-jb]'), gAktif = d.grup.filter(g => g.aktif !== false);
+    const ringkasT = j => { let t = {}; try { t = JSON.parse(j.target || '{}'); } catch (e) { } return [(t.grup || []).length ? (t.grup || []).length + ' grup' : '', t.member ? 'maks ' + (t.member_maks || 30) + ' pelanggan' : '', String(t.manual || '').trim() ? 'nomor manual' : ''].filter(Boolean).join(' + ') || '—'; };
+    const hariT = h => { const a = String(h === '' || h == null ? '0,1,2,3,4,5,6' : h).split(',').filter(x => x !== '').map(Number); return a.length === 7 ? 'Setiap hari' : a.join(',') === '1,2,3,4,5,6' ? 'Senin–Sabtu (Minggu libur)' : a.map(i => HARI[i]).join(', '); };
+    box.innerHTML = (!d.waAktif ? '<div class="note red">' + I('error') + '<div>WhatsApp otomatis (Fonnte) belum aktif. Atur dulu di <a href="#/notif">WhatsApp & Notifikasi</a>.</div></div>' : '') +
+      '<div class="panel"><div class="panel-h"><h3>' + I('schedule_send') + 'Mesin jadwal</h3><span class="chip">' + esc(d.zona) + ' · ' + esc(d.kini) + '</span></div><form class="f" data-set>' +
+      form([{ k: 'aktif', t: 'Jalankan semua jadwal otomatis', type: 'switch', yaTidak: 1, hint: 'Dicek tiap menit oleh pemicu latar (pasangTrigger)' }, { k: 'url_situs', t: 'Alamat situs untuk link di pesan', ph: 'https://namatoko.com/', hint: 'Terisi otomatis; ubah bila memakai domain/Blogger sendiri' }, { k: 'libur_tgl', t: 'Tanggal libur (tidak kirim)', ph: '2026-12-25, 2027-01-01', hint: 'Format TTTT-BB-HH, pisahkan koma' }],
+        { aktif: d.set.aktif, url_situs: d.set.url_situs || situsDasar(), libur_tgl: d.set.libur_tgl }) + '<button class="btn btn-ink btn-block" data-go>' + I('save') + 'Simpan</button></form></div>' +
+      '<div class="panel"><div class="panel-h"><h3>' + I('event_repeat') + 'Jadwal (' + d.jadwal.length + ')</h3><button class="btn btn-amber btn-sm" data-add>' + I('add') + 'Jadwal baru</button></div>' +
+      (d.jadwal.length ? '' : '<div class="row wrap" style="gap:6px;margin-bottom:8px"><span class="muted small">Buat cepat:</span><button class="chip" data-cepat="pagi">Pagi 08:00 · 3 produk acak</button><button class="chip" data-cepat="siang">Siang 12:00 · 2 produk</button><button class="chip" data-cepat="sore">Sore 16:00 · 2 foto galeri</button></div>') +
+      '<div class="list">' + (d.jadwal.length ? d.jadwal.slice().sort((a, b) => String(a.jam).localeCompare(String(b.jam))).map(j => '<div class="li" style="align-items:flex-start"><span class="avatar-i">' + I(SUMBER[j.sumber] ? SUMBER[j.sumber][0] : 'send') + '</span><div class="grow" style="min-width:0"><b class="ell">' + esc(j.jam) + ' · ' + esc(j.nama) + (j.aktif === false ? ' <span class="chip chip-no">nonaktif</span>' : '') + '</b>' +
+        '<div class="meta">' + esc(hariT(j.hari)) + ' · ' + j.jumlah + ' ' + esc((SUMBER[j.sumber] || ['', j.sumber])[1].toLowerCase()) + ' (' + esc(j.mode) + ') → ' + esc(ringkasT(j)) + '</div>' + (j.terakhir_hasil ? '<div class="meta">' + esc(j.terakhir_hasil) + '</div>' : '') +
+        '<div class="row wrap mt8" style="gap:6px"><button class="btn btn-soft btn-sm" data-ed="' + esc(j.id) + '">' + I('edit') + 'Ubah</button><button class="btn btn-wa btn-sm" data-run="' + esc(j.id) + '">' + I('send') + 'Kirim sekarang</button><button class="btn btn-ghost btn-sm" data-uji="' + esc(j.id) + '">' + I('science') + 'Uji ke 1 nomor</button><button class="btn btn-ghost btn-sm" data-del="' + esc(j.id) + '" aria-label="Hapus">' + I('delete') + '</button></div></div></div>').join('')
+        : '<div class="empty">' + I('event_repeat') + '<p>Belum ada jadwal. Contoh: setiap pagi 3 produk ke 5 grup promosi.</p></div>') + '</div></div>' +
+      '<div class="panel"><div class="panel-h"><h3>' + I('groups') + 'Grup WhatsApp (' + gAktif.length + ' aktif)</h3><button class="btn btn-soft btn-sm" data-ambil>' + I('sync') + 'Ambil grup dari Fonnte</button></div>' +
+      '<p class="muted small" style="margin-top:0">Nomor WhatsApp yang tersambung di Fonnte harus sudah menjadi anggota grup. Hanya grup yang dicentang yang bisa dipilih di jadwal.</p>' +
+      '<div class="list">' + (d.grup.length ? d.grup.map(g => '<label class="li"><input type="checkbox" data-g="' + esc(g.id) + '"' + (g.aktif !== false ? ' checked' : '') + '><div class="grow" style="min-width:0"><b class="ell">' + esc(g.nama) + '</b><div class="meta ell">' + esc(g.id) + '</div></div><button type="button" class="btn btn-ghost btn-sm" data-gdel="' + esc(g.id) + '" aria-label="Hapus">' + I('close') + '</button></label>').join('') : '<div class="empty"><p>Belum ada grup. Tekan "Ambil grup dari Fonnte".</p></div>') + '</div>' +
+      '<details class="mt8"><summary class="muted small">Tambah ID grup manual</summary><form class="row mt8" data-gadd style="gap:6px"><input name="id" placeholder="1203630xxxxxxx@g.us" class="inp grow" style="min-width:0"><input name="nama" placeholder="Nama grup" class="inp grow" style="min-width:0"><button class="btn btn-soft btn-sm">' + I('add') + '</button></form></details></div>' +
+      '<div class="panel"><div class="panel-h"><h3>' + I('article') + 'Template pesan</h3><button class="btn btn-soft btn-sm" data-tnew>' + I('add') + 'Template baru</button></div><div class="list">' +
+      d.template.map(t => '<div class="li" style="align-items:flex-start"><span class="avatar-i">' + I((SUMBER[t.sumber] || ['notes'])[0]) + '</span><div class="grow" style="min-width:0"><b class="ell">' + esc(t.nama) + (t.bawaan ? ' <span class="chip">bawaan</span>' : '') + '</b><div class="meta" style="white-space:pre-line;max-height:4.4em;overflow:hidden">' + esc(t.isi) + '</div></div><button class="btn btn-ghost btn-sm" data-ted="' + esc(t.id) + '">' + I('edit') + '</button></div>').join('') + '</div></div>';
+    const sf = box.querySelector('[data-set]');
+    sf.onsubmit = async e => { e.preventDefault(); const v = read(sf, [{ k: 'aktif', type: 'switch', yaTidak: 1 }, { k: 'url_situs' }, { k: 'libur_tgl' }]); const r = await call('jdw.setelan', v, sf.querySelector('[data-go]'), { silent: 1 }); if (r.success) { jdwData = r.data; A.toast('Disimpan'); jdwGambar(m); } };
+    box.querySelector('[data-add]').onclick = () => jdwEditor(m, null);
+    box.querySelectorAll('[data-cepat]').forEach(b => b.onclick = () => jdwEditor(m, { pagi: { nama: 'Promosi pagi', jam: '08:00', sumber: 'produk', jumlah: 3 }, siang: { nama: 'Promosi siang', jam: '12:00', sumber: 'produk', jumlah: 2 }, sore: { nama: 'Galeri sore', jam: '16:00', sumber: 'galeri', jumlah: 2 } }[b.dataset.cepat]));
+    box.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => jdwEditor(m, d.jadwal.find(j => j.id === b.dataset.ed)));
+    box.querySelectorAll('[data-run]').forEach(b => b.onclick = async () => { if (!(await A.confirm('Kirim jadwal ini sekarang ke semua tujuannya?', 'Kirim'))) return; const r = await call('jdw.jalankan', { id: b.dataset.run }, b); if (r.success) VIEWS.jadwal(m); });
+    box.querySelectorAll('[data-uji]').forEach(b => b.onclick = async () => { const o = A.sheet('<form class="f"><div class="fld"><label>Nomor WhatsApp untuk uji</label><input name="hp" inputmode="tel" placeholder="08xxxxxxxxxx" value="' + esc((A.user && A.user.no_wa) || '') + '" required></div><button class="btn btn-wa btn-block" data-s>' + I('send') + 'Kirim uji</button></form>', { title: 'Uji kirim' }); const f = o.querySelector('form'); f.onsubmit = async e => { e.preventDefault(); const r = await call('jdw.jalankan', { id: b.dataset.uji, uji: f.hp.value }, f.querySelector('[data-s]')); if (r.success) o.close(); }; });
+    box.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!(await A.confirm('Hapus jadwal ini?', 'Hapus', true))) return; const r = await call('jdw.hapus', { id: b.dataset.del }, b, { silent: 1 }); if (r.success) { jdwData = r.data; jdwGambar(m); } });
+    box.querySelector('[data-ambil]').onclick = async e => { const r = await call('grup.ambil', {}, e.currentTarget, { silent: 1 }); if (r.success) { jdwData = r.data; A.toast(r.data.grup.length + ' grup tersimpan'); jdwGambar(m); } };
+    box.querySelectorAll('[data-g]').forEach(c => c.onchange = async () => { const g = d.grup.find(x => x.id === c.dataset.g); const r = await call('grup.simpan', Object.assign({}, g, { aktif: c.checked }), null, { silent: 1 }); if (r.success) jdwData = r.data; });
+    box.querySelectorAll('[data-gdel]').forEach(b => b.onclick = async e => { e.preventDefault(); const r = await call('grup.hapus', { id: b.dataset.gdel }, b, { silent: 1 }); if (r.success) { jdwData = r.data; jdwGambar(m); } });
+    const ga = box.querySelector('[data-gadd]'); ga.onsubmit = async e => { e.preventDefault(); const r = await call('grup.simpan', { id: ga.id.value.trim(), nama: ga.nama.value.trim() }, null, { silent: 1 }); if (r.success) { jdwData = r.data; jdwGambar(m); } };
+    box.querySelector('[data-tnew]').onclick = () => tplEditor(m, null);
+    box.querySelectorAll('[data-ted]').forEach(b => b.onclick = () => tplEditor(m, d.template.find(t => t.id === b.dataset.ted)));
+  }
+  function jdwEditor(m, j) {
+    const d = jdwData, baru = !j || !j.id; j = Object.assign({ nama: '', aktif: true, hari: '1,2,3,4,5,6', jam: '08:00', sumber: 'produk', filter: '', jumlah: 3, mode: 'acak', template_id: '', lampir_gambar: true }, j || {});
+    let t = {}; try { t = JSON.parse(j.target || '{}'); } catch (e) { }
+    const hs = String(j.hari === '' ? '0,1,2,3,4,5,6' : j.hari).split(',');
+    const o = A.sheet('<form class="f jdw-ed">' +
+      '<div class="f2"><div class="fld"><label>Nama jadwal</label><input name="nama" value="' + esc(j.nama) + '" placeholder="Promosi pagi"></div><div class="fld"><label>Jam kirim</label><input name="jam" type="time" value="' + esc(j.jam) + '" required></div></div>' +
+      '<div class="fld"><label>Hari</label><div class="row wrap" style="gap:6px">' + HARI.map((h, i) => '<label class="chip"><input type="checkbox" name="hari" value="' + i + '"' + (hs.indexOf(String(i)) > -1 ? ' checked' : '') + '> ' + h + '</label>').join('') + '</div><div class="hint">Hapus centang Minggu untuk libur di hari Minggu.</div></div>' +
+      '<div class="f2"><div class="fld"><label>Yang dibagikan</label><select name="sumber">' + Object.keys(SUMBER).map(k => '<option value="' + k + '"' + (k === j.sumber ? ' selected' : '') + '>' + SUMBER[k][1] + '</option>').join('') + '</select></div>' +
+      '<div class="fld"><label>Jumlah per kirim</label><select name="jumlah">' + [1, 2, 3, 4, 5, 6, 8, 10].map(n => '<option' + (n === +j.jumlah ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div></div>' +
+      '<div class="f2"><div class="fld"><label>Cara memilih</label><select name="mode">' + [['acak', 'Acak (tidak mengulang yang baru dikirim)'], ['terbaru', 'Terbaru dulu'], ['bergilir', 'Bergilir berurutan']].map(x => '<option value="' + x[0] + '"' + (x[0] === j.mode ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></div>' +
+      '<div class="fld"><label>Saring (opsional)</label><input name="filter" value="' + esc(j.filter) + '" placeholder="mis. Cincin, 24K, custom"></div></div>' +
+      '<div class="fld"><label>Template pesan</label><select name="template_id"></select></div>' +
+      '<div class="fld"><label>Tujuan: grup WhatsApp</label><div style="max-height:220px;overflow:auto">' + (d.grup.filter(g => g.aktif !== false).map(g => '<label class="jdw-g"><input type="checkbox" name="grup" value="' + esc(g.id) + '"' + ((t.grup || []).indexOf(g.id) > -1 ? ' checked' : '') + '><span class="grow ell">' + esc(g.nama) + '</span></label>').join('') || '<p class="muted small" style="margin:6px">Belum ada grup aktif — ambil dari Fonnte dulu.</p>') + '</div></div>' +
+      '<label class="row" style="justify-content:space-between;padding:6px 0"><span><b style="font:600 14px var(--f-body)">Kirim juga ke pelanggan member</b><div class="hint">Dipilih acak tiap kirim; pelanggan yang minta berhenti (opt-out CRM) dilewati</div></span><span class="switch"><input type="checkbox" name="member"' + (t.member ? ' checked' : '') + '><i></i></span></label>' +
+      '<div class="fld"><label>Maks. pelanggan per kirim</label><select name="member_maks">' + [10, 20, 30, 50, 100, 200].map(n => '<option' + (n === (+t.member_maks || 30) ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' +
+      '<div class="fld"><label>Nomor manual (opsional)</label><textarea name="manual" rows="2" placeholder="0812…, 0813…">' + esc(t.manual || '') + '</textarea></div>' +
+      '<label class="row" style="justify-content:space-between;padding:6px 0"><span><b style="font:600 14px var(--f-body)">Lampirkan gambar produk/galeri</b><div class="hint">Gambar tampil di grup & chat pelanggan. Butuh paket Fonnte yang mendukung lampiran.</div></span><span class="switch"><input type="checkbox" name="lampir"' + (j.lampir_gambar !== false ? ' checked' : '') + '><i></i></span></label>' +
+      '<label class="row" style="justify-content:space-between;padding:6px 0"><b style="font:600 14px var(--f-body)">Jadwal aktif</b><span class="switch"><input type="checkbox" name="aktif"' + (j.aktif !== false ? ' checked' : '') + '><i></i></span></label>' +
+      '<button type="button" class="btn btn-soft btn-block" data-prv>' + I('preview') + 'Pratinjau pesan</button><div data-pv></div>' +
+      '<button class="btn btn-ink btn-block mt8" data-s>' + I('save') + 'Simpan jadwal</button></form>', { title: baru ? 'Jadwal baru' : 'Ubah jadwal', lg: 1 });
+    const f = o.querySelector('form'), tsel = f.querySelector('[name=template_id]');
+    const isiT = () => { const s = f.sumber.value, L = d.template.filter(x => x.sumber === s).concat(d.template.filter(x => x.sumber !== s)); tsel.innerHTML = L.map(x => '<option value="' + esc(x.id) + '"' + (x.id === j.template_id ? ' selected' : '') + '>' + esc(x.nama) + (x.sumber !== s ? ' (' + SUMBER[x.sumber][1] + ')' : '') + '</option>').join(''); };
+    isiT(); f.sumber.onchange = isiT;
+    const data = () => ({ id: baru ? '' : j.id, nama: f.nama.value, jam: f.jam.value, hari: [...f.querySelectorAll('[name=hari]:checked')].map(x => x.value).join(','), sumber: f.sumber.value, jumlah: +f.jumlah.value, mode: f.mode.value, filter: f.filter.value, template_id: tsel.value,
+      target: { grup: [...f.querySelectorAll('[name=grup]:checked')].map(x => x.value), member: f.member.checked, member_maks: +f.member_maks.value, manual: f.manual.value }, lampir_gambar: f.lampir.checked, aktif: f.aktif.checked });
+    f.querySelector('[data-prv]').onclick = async e => {
+      const r = await call('jdw.pratinjau', data(), e.currentTarget, { silent: 1 }); if (!r.success) return;
+      f.querySelector('[data-pv]').innerHTML = '<p class="muted small">' + r.data.kandidat + ' isi tersedia untuk dibagikan.</p>' + r.data.contoh.map(c => '<div class="wa-prev">' + (c.gambar && f.lampir.checked ? '<img src="' + esc(c.gambar) + '" alt="">' : '') + '<div>' + esc(c.teks).replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/\n/g, '<br>') + '</div></div>').join('');
+    };
+    f.onsubmit = async e => { e.preventDefault(); const v = data(); if (!v.hari) return A.toast('Pilih minimal satu hari', 'err');
+      const r = await call('jdw.simpan', v, f.querySelector('[data-s]'), { silent: 1 }); if (r.success) { jdwData = r.data; o.close(); A.toast('Jadwal disimpan'); jdwGambar(m); } };
+  }
+  function tplEditor(m, t) {
+    t = t || { nama: '', sumber: 'produk', isi: '' };
+    const PH = ['{salam}', '{judul}', '{detail}', '{harga}', '{link}', '{toko}', '{wa}', '{jenis}', '{nama}', '{hari}', '{tanggal}'];
+    const o = A.sheet('<form class="f"><div class="f2"><div class="fld"><label>Nama template</label><input name="nama" value="' + esc(t.nama) + '" required></div><div class="fld"><label>Untuk</label><select name="sumber">' + Object.keys(SUMBER).map(k => '<option value="' + k + '"' + (k === t.sumber ? ' selected' : '') + '>' + SUMBER[k][1] + '</option>').join('') + '</select></div></div>' +
+      '<div class="fld"><label>Isi pesan</label><textarea name="isi" rows="9" required>' + esc(t.isi) + '</textarea><div class="row wrap mt8" style="gap:4px">' + PH.map(p => '<button type="button" class="chip" data-ph="' + p + '">' + p + '</button>').join('') + '</div><div class="hint">*teks* = tebal di WhatsApp. {salam} = Selamat pagi/siang/sore otomatis. {nama} = nama pelanggan (untuk grup: "kak").</div></div>' +
+      '<div class="row" style="gap:8px"><button class="btn btn-ink grow" data-s>' + I('save') + 'Simpan</button>' + (t.id ? '<button type="button" class="btn btn-ghost" data-h>' + I('delete') + (t.bawaan ? 'Sembunyikan' : 'Hapus') + '</button>' : '') + '</div></form>', { title: t.id ? 'Ubah template' : 'Template baru', lg: 1 });
+    const f = o.querySelector('form');
+    f.querySelectorAll('[data-ph]').forEach(b => b.onclick = () => { const a = f.isi, p = a.selectionStart || a.value.length; a.value = a.value.slice(0, p) + b.dataset.ph + a.value.slice(p); a.focus(); });
+    f.onsubmit = async e => { e.preventDefault(); const r = await call('tpl.simpan', { id: t.id || '', nama: f.nama.value, sumber: f.sumber.value, isi: f.isi.value }, f.querySelector('[data-s]'), { silent: 1 }); if (r.success) { jdwData = r.data; o.close(); jdwGambar(m); } };
+    const h = f.querySelector('[data-h]'); if (h) h.onclick = async () => { const r = await call('tpl.hapus', { id: t.id }, h, { silent: 1 }); if (r.success) { jdwData = r.data; o.close(); jdwGambar(m); } };
+  }
   /* ======================= TOKO EMAS: SEWA ======================= */
   let sewaF = '';
   const SEWA_ST = ['Menunggu', 'Disetujui', 'Berjalan', 'Selesai', 'Batal'];

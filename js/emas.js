@@ -95,7 +95,7 @@
   }
   A.lelangState = lelangState;
   const bidAda = () => ((A.pub && A.pub.bid) || []).some(b => ['terjadwal', 'berlangsung', 'tutup'].indexOf(b.status) > -1 || (b.status === 'menunggu_bayar'));
-  A.menuOk = m => (m.id === 'chat' || m.link === '#/chat') ? String(T('chat_aktif')).toUpperCase() === 'YA' : (m.id === 'lelang' || m.link === '#/lelang') ? bidAda() : (m.id === 'flash' || m.link === '#/flash-sale') ? !!(A.pub && A.pub.lelang && A.pub.lelang.nyala && (!A.pub.lelang.selesai || new Date(A.pub.lelang.selesai).getTime() > Date.now())) : true;
+  A.menuOk = m => (m.id === 'stempel' || m.link === '#/stempel') ? String(T('stempel_aktif')).toUpperCase() === 'YA' : (m.id === 'chat' || m.link === '#/chat') ? String(T('chat_aktif')).toUpperCase() === 'YA' : (m.id === 'lelang' || m.link === '#/lelang') ? bidAda() : (m.id === 'flash' || m.link === '#/flash-sale') ? !!(A.pub && A.pub.lelang && A.pub.lelang.nyala && (!A.pub.lelang.selesai || new Date(A.pub.lelang.selesai).getTime() > Date.now())) : true;
   function sisaWaktu(ms) {
     if (ms <= 0) return '0d';
     const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
@@ -340,7 +340,7 @@
   A.page('akun', {
     nav: 'akun', title: () => T('member_judul'),
     render(el) {
-      if (!Mem.tok()) return formAkun(el, 'masuk');
+      if (!Mem.tok()) return formAkun(el, A.param === 'daftar' ? 'daftar' : 'masuk');
       const me = Mem.me();
       if (!me) { el.innerHTML = '<div class="col emas-pg"><div class="skel" style="height:140px;margin-top:16px"></div><div class="skel" style="height:240px;margin-top:12px"></div></div>'; Mem.refresh().then(x => { if (A.cur === 'akun') x ? A.rerender() : formAkun(el, 'masuk'); }); return; }
       profil(el, me);

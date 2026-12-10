@@ -216,6 +216,7 @@
   const activeCount = () => (K.cab ? 1 : 0) + (K.sort ? 1 : 0) + (K.hideSold ? 1 : 0);
   const lblCls = t => /pedas|hot|spicy/i.test(t) ? 'hot' : /best|laris|terlaris/i.test(t) ? 'best' : /baru|new/i.test(t) ? 'new' : /promo|hemat|diskon/i.test(t) ? 'promo' : /chef|rekomen|favorit|khas/i.test(t) ? 'chef' : 'def';
   const lblIcon = t => ({ hot: 'local_fire_department', best: 'emoji_events', new: 'fiber_new', promo: 'sell', chef: 'workspace_premium', def: 'label' })[lblCls(t)];
+  A.pcard = p => card(p);
   function card(p) {
     const sold = p.status === 'Habis', foto = (p.foto || [])[0];
     return '<article class="pcard' + (sold ? ' sold' : '') + '" data-p="' + esc(p.id) + '" tabindex="0" aria-label="' + esc(p.nama) + '">' +

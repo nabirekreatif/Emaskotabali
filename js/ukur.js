@@ -44,21 +44,39 @@
     if (tab === 'jari') box.innerHTML = '<label class="rg-lbl" for="rgJ">Hasil lingkar jari</label><p class="muted small">Lingkarkan kertas/benang di pangkal jari, tandai, lalu ukur panjangnya.</p><div class="rg-in"><input id="rgJ" type="number" inputmode="decimal" min="35" max="80" step=".1" placeholder="Contoh: 54"><span>mm</span></div><button class="btn btn-amber btn-block mt12" data-hit>' + I('calculate') + 'Hitung ukuran cincin</button><div class="note mt12">' + I('tips_and_updates') + '<div><b>Tips:</b> ukur bagian jari yang paling besar termasuk buku jari, jangan menarik terlalu kencang.</div></div>';
     if (tab === 'diameter') box.innerHTML = '<label class="rg-lbl" for="rgD">Diameter bagian dalam cincin</label><p class="muted small">Letakkan cincin lama yang pas di permukaan datar, ukur garis tengah bagian dalamnya.</p><div class="rg-in"><input id="rgD" type="number" inputmode="decimal" min="11" max="25" step=".1" placeholder="Contoh: 17,2"><span>mm</span></div><button class="btn btn-amber btn-block mt12" data-hit>' + I('calculate') + 'Hitung ukuran cincin</button><div class="note mt12">' + I('info') + '<div><b>Perhatian:</b> ukur diameter bagian dalam saja, tanpa ketebalan badan cincin.</div></div>';
     if (tab === 'layar') {
-      box.innerHTML = '<label class="rg-lbl">1 · Kalibrasi layar</label><p class="muted small">Tempelkan kartu ATM/debit di layar. Geser sampai panjang kotak sama dengan sisi panjang kartu (85,60 mm).</p>' +
-        '<div class="rg-cal"><div class="rg-card" data-card><span>85,60 mm · sisi panjang kartu</span></div><div class="rg-sl"><input type="range" min="160" max="560" step="1" data-sc aria-label="Kalibrasi"><output data-so></output></div></div>' +
-        '<label class="rg-lbl mt16">2 · Cocokkan dengan cincin</label><p class="muted small">Letakkan cincin di atas lingkaran, geser sampai lingkaran pas dengan bagian dalam cincin.</p>' +
-        '<div class="rg-stage"><div class="rg-ring" data-ring></div></div><div class="rg-sl"><input type="range" min="12" max="24" step=".1" value="' + (hasil ? Math.min(24, Math.max(12, hasil.dia)).toFixed(1) : '17') + '" data-rs aria-label="Diameter"><output data-ro></output></div>' +
+      // HP: kartu diputar tegak (sisi panjang vertikal) supaya 85,60 mm muat di layar sempit — seperti alat ukur cincin profesional
+      const tegak = () => innerWidth < 640 || innerHeight > innerWidth;
+      box.innerHTML = '<label class="rg-lbl">1 · Kalibrasi layar <span class="rg-auto" data-auto></span></label><p class="muted small" data-ins></p>' +
+        '<div class="rg-cal"><div class="rg-cardbox"><div class="rg-card" data-card><span class="rg-chip"></span><b>KARTU ATM / DEBIT</b><small data-cl></small></div></div>' +
+        '<div class="rg-fine"><button type="button" class="rg-pm" data-d="-1" aria-label="Perkecil">−</button><div class="rg-sl grow"><input type="range" min="160" max="900" step="1" data-sc aria-label="Kalibrasi ukuran kartu"><output data-so></output></div><button type="button" class="rg-pm" data-d="1" aria-label="Perbesar">+</button></div>' +
+        '<p class="muted small mt8">' + I('touch_app') + 'Tempelkan kartu fisik ke layar (pojok kiri atas sejajar), lalu geser/ketuk −/+ sampai tepi kotak tepat sama dengan kartu. Kalibrasi tersimpan di HP ini.</p></div>' +
+        '<label class="rg-lbl mt16">2 · Cocokkan dengan cincin</label><p class="muted small">Letakkan cincin di atas lingkaran, geser sampai lingkaran pas dengan bagian <b>dalam</b> cincin.</p>' +
+        '<div class="rg-stage"><div class="rg-ring" data-ring></div></div><div class="rg-fine"><button type="button" class="rg-pm" data-r="-0.1" aria-label="Kecilkan">−</button><div class="rg-sl grow"><input type="range" min="12" max="24" step=".1" value="' + (hasil ? Math.min(24, Math.max(12, hasil.dia)).toFixed(1) : '17') + '" data-rs aria-label="Diameter"><output data-ro></output></div><button type="button" class="rg-pm" data-r="0.1" aria-label="Besarkan">+</button></div>' +
         '<button class="btn btn-amber btn-block mt12" data-hit>' + I('check_circle') + 'Gunakan diameter ini</button><div class="note mt12">' + I('info') + '<div>Pengukuran layar hanya perkiraan (dipengaruhi layar, browser & zoom — pastikan zoom 100%). Verifikasi dengan penggaris sebelum memesan.</div></div>';
-      const sc = box.querySelector('[data-sc]'), rs = box.querySelector('[data-rs]'), wrap = box.querySelector('.rg-cal');
-      const maks = () => Math.max(160, wrap.clientWidth - 24);
-      sc.max = String(Math.min(560, maks())); sc.value = String(Math.min(cal() || Math.round(85.6 * 96 / 25.4), Number(sc.max)));
+      const sc = box.querySelector('[data-sc]'), rs = box.querySelector('[data-rs]'), card = box.querySelector('[data-card]'), cbox = box.querySelector('.rg-cardbox');
+      // tebakan awal otomatis: HP ±160 px CSS per inci, desktop ±96 → pengguna tinggal menyetel halus
+      const tebak = () => Math.round(85.6 / 25.4 * (tegak() ? 160 : 96));
+      const batas = () => tegak() ? Math.max(260, Math.round(innerHeight * .78)) : Math.max(200, cbox.clientWidth - 8);
+      const setBatas = () => { sc.max = String(Math.min(900, batas())); if (Number(sc.value) > Number(sc.max)) sc.value = sc.max; };
+      sc.value = String(cal() || tebak()); setBatas();
+      box.querySelector('[data-auto]').textContent = cal() ? 'tersimpan' : 'otomatis';
       const upd = () => {
-        const px = Number(sc.value), mm = Number(rs.value);
-        box.querySelector('[data-card]').style.width = px + 'px'; box.querySelector('[data-so]').textContent = px + ' px';
+        const px = Number(sc.value), mm = Number(rs.value), v = tegak(), pendek = px * 53.98 / 85.6;
+        card.classList.toggle('v', v);
+        card.style.width = (v ? Math.min(pendek, Math.max(120, cbox.clientWidth - 2)) : px) + 'px'; card.style.height = (v ? px : pendek) + 'px';
+        cbox.style.minHeight = (v ? px + 8 : pendek + 8) + 'px';
+        box.querySelector('[data-cl]').textContent = '85,60 × 53,98 mm';
+        box.querySelector('[data-ins]').innerHTML = v ? 'Kartu ditampilkan <b>tegak</b> agar pas di layar HP. Samakan <b>sisi panjang</b> kartu fisik dengan kotak.' : 'Samakan sisi panjang kartu fisik (85,60 mm) dengan kotak di bawah.';
+        box.querySelector('[data-so]').textContent = px + ' px';
         box.querySelector('[data-ring]').style.width = box.querySelector('[data-ring]').style.height = (mm * px / 85.6) + 'px';
         box.querySelector('[data-ro]').textContent = koma(mm) + ' mm';
       };
-      sc.oninput = () => { A.Store.set('cincin_px', Number(sc.value)); upd(); }; rs.oninput = upd; upd();
+      const simpan = () => { A.Store.set('cincin_px', Number(sc.value)); box.querySelector('[data-auto]').textContent = 'tersimpan'; upd(); };
+      sc.oninput = simpan; rs.oninput = upd;
+      box.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { sc.value = String(Number(sc.value) + Number(b.dataset.d)); simpan(); });
+      box.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { rs.value = (Number(rs.value) + Number(b.dataset.r)).toFixed(1); upd(); });
+      const rz = () => { if (!box.isConnected) return removeEventListener('resize', rz); setBatas(); upd(); };
+      addEventListener('resize', rz); upd();
     }
     box.querySelector('[data-hit]').onclick = () => {
       let dia;

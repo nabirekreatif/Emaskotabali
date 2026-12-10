@@ -439,7 +439,27 @@ Catatan Blogger:
 2. Memakai spreadsheet lama: tempel kelima berkas `.gs`, jalankan `setupAplikasi()` (menambah sheet Kadar, HargaLog, Member, Sewa, LelangKlaim & kolom produk baru) lalu **`gantiKeDataEmas()`**.
 3. Deploy **Versi baru**, unggah isi ZIP ke GitHub (tetap pakai `js/config.js` lama yang berisi URL), push. Blogger: pasang `tema-tokoemas.xml`.
 
-**Logo KB (v6.1):** ikon aplikasi, favicon, logo profil & logo login dasbor kini memakai logo **tas belanja emas + KB** (`assets/logo.png`, `logo.svg`, `logo-transparan.png`, `logo-horizontal.png`, `icon-*.png`). Unggah ulang isi ZIP ke GitHub; pengguna lama mungkin perlu memasang ulang aplikasi (PWA) agar ikon di layar HP ikut berganti. Bila di dasbor Anda mengisi Logo sendiri, logo itu yang dipakai.
+**Toko Emas v7** (Beranda desktop, halaman info, Kartu Stempel Digital, Jadwal Share WA, ukur cincin di HP, chat lebih lengkap, favorit):
+1. **Backend** — tambahkan **2 berkas baru** di Apps Script: **`Stempel.gs`** dan **`Jadwal.gs`** (File → + → Script, beri nama persis `Stempel` dan `Jadwal`, tempel isinya). Tempel ulang **`Kode.gs`, `Emas.gs`, `Notifikasi.gs`, `Chat.gs`**. `CRM.gs` & `Migrasi.gs` **tidak berubah** — biarkan yang lama.
+2. Jalankan **`setupAplikasi()`** sekali → menambah sheet **Stempel, JadwalWA, TemplateWA, GrupWA** dan kolom **Lampiran** di AntrianNotif. Data lama tidak disentuh.
+3. Pastikan pemicu latar aktif: jalankan **`pasangTrigger()`** (aman diulang). Jadwal share WA dicek tiap menit oleh pemicu ini.
+4. Deploy → **Kelola deployment → Edit → Versi baru**. Unggah isi ZIP ke GitHub (tetap pakai `js/config.js` lama). Blogger: pasang `tema-emas-kota-bali-v18.xml` (VERSI 18) — cek baris `ASET:` sudah alamat GitHub Pages Anda.
+5. **Beranda desktop** — Dasbor → **Beranda Desktop & Info** → nyalakan *Aktifkan beranda khusus desktop*. Hanya berlaku di layar ≥ 1024 px; tampilan HP tetap sama persis.
+6. **Tentang Kami / Syarat & Ketentuan / Kebijakan Privasi** — di menu yang sama. Sudah ada teks bawaan profesional; ubah sesuka hati (baris `## ` = judul, `- ` = poin, `{toko}` `{wa}` `{alamat}` terisi otomatis). Tautannya ada di footer desktop dan di bawah link bio HP.
+7. **Kartu Stempel Digital** — Dasbor → **Kartu Stempel**:
+   - Tab *Pengaturan & QR Toko*: aktifkan, isi hadiah (satu per baris `jumlah|hadiah`, mis. `5|Gratis cuci emas`, `10|Potongan 10%`, `15|Souvenir mewah`), batas 1 stempel per sekian jam, lalu **Cetak QR Toko** dan pasang di meja kasir.
+   - Alur: pelanggan scan QR toko → daftar (nama + WhatsApp) → kartu digital + QR di HP. Kasir: tab *Scan & Stempel* → **Buka kamera & scan** (atau cari no. HP) → **Tambah Stempel**. Hadiah terbuka → tombol **Tukar**.
+   - Tab *Pelanggan & Sapa*: pelanggan yang lama tidak mampir (default 21 hari) + tombol **Sapa** yang membuka WhatsApp dengan pesan siap kirim. Template sapaan bisa diubah.
+   - Kartu kertas lama: **Koreksi / pindah kartu kertas** (superadmin) dengan alasan — tercatat di riwayat.
+   - Kamera kasir butuh HTTPS (GitHub Pages/Blogger sudah HTTPS). Android/Chrome memakai pemindai bawaan; iPhone memuat pemindai cadangan dari internet.
+8. **Jadwal Share WhatsApp** — Dasbor → **Jadwal Share WA** (butuh Fonnte aktif):
+   - **Ambil grup dari Fonnte** (nomor Fonnte harus sudah anggota grup), centang grup yang boleh dipakai.
+   - **Jadwal baru**: jam, hari (hapus centang Minggu untuk libur), isi (produk / foto galeri / promo slide / teks), jumlah (mis. pagi 3, siang 2), cara pilih (acak/terbaru/bergilir), template, tujuan (grup, pelanggan member acak maks. N, nomor manual). **Pratinjau pesan** dulu, lalu **Uji ke 1 nomor**.
+   - Nyalakan *Jalankan semua jadwal otomatis* dan isi *Alamat situs* (untuk link di pesan). Tanggal libur khusus bisa diisi.
+   - Gambar produk/galeri dikirim sebagai **lampiran foto** (fitur `url` Fonnte) — **perlu paket Fonnte yang mendukung kirim gambar**. Bila paket tidak mendukung, matikan *Lampirkan gambar*; pesan tetap terkirim dengan link.
+   - Pesan dikirim bertahap lewat antrean blast (jeda anti-banned dari pengaturan WhatsApp & Notifikasi). Jadwal yang terlewat lebih dari 3 jam (mis. pemicu mati) dilewati, tidak dikirim telat.
+9. **Ukur cincin di HP** — kalibrasi kini otomatis: di HP kartu ditampilkan **tegak** (sisi panjang vertikal) dengan ukuran awal perkiraan; pengguna cukup menempel kartu ATM dan menyetel −/+ sampai pas. Kalibrasi tersimpan di HP itu.
+10. **Chat** — bot kini menjawab nomor WhatsApp tiap cabang (bisa diketuk), jam buka, tentang toko, syarat/privasi, garansi/surat, pengiriman, dan kartu stempel. Asisten AI juga mendapat data ini.
 
 **Toko Emas v6** (Chat pelanggan + AI, unduh tiket kode, halaman Ukur Cincin):
 1. Tambahkan berkas baru **`Chat.gs`** ke proyek Apps Script (File → + → Script, beri nama `Chat`, tempel isinya). Tempel ulang **`Kode.gs`**, **`Emas.gs`**, **`Notifikasi.gs`**, jalankan **`setupAplikasi()`** (menambah sheet **Chat** & **ChatSesi**), lalu Deploy → **Versi baru**. Unggah ZIP ke GitHub, pasang tema Blogger `?v=15`.

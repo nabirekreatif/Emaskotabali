@@ -42,6 +42,18 @@
     if (/^(halo|hai|hallo|hi|pagi|siang|sore|malam|assalam|permisi|p)\b/.test(t) && t.split(' ').length <= 4)
       return { teks: 'Halo! 👋 Selamat datang di *' + toko + '*. Saya ' + namaBot() + '. Mau tanya harga emas, cari perhiasan, ukur cincin, atau lokasi toko?' };
     if (ada(t, ['terima kasih', 'makasih', 'thanks', 'tq'])) return { teks: 'Sama-sama! 😊 Ada lagi yang bisa saya bantu?' };
+    const cab = (p.branches || []).filter(b => b.aktif !== false);
+    const waLink = (hp, nm) => { const n = String(hp || '').replace(/\D/g, '').replace(/^0/, '62'); return n ? link('https://wa.me/' + n, (nm ? nm + ' · ' : '') + String(hp).replace(/^62/, '0')) : ''; };
+    if (ada(t, ['nomor', 'no wa', 'nomer', 'kontak', 'telepon', 'telpon', 'hubungi', 'whatsapp', 'wa admin', 'cs', 'customer service', 'call'])) {
+      const L = cab.filter(b => b.nomor_wa).map(b => '📱 ' + waLink(b.nomor_wa, b.nama)); if (!L.length && S().no_wa) L.push('📱 ' + waLink(S().no_wa, toko));
+      return { teks: L.length ? 'Silakan hubungi kami lewat WhatsApp (ketuk untuk chat):\n' + L.join('\n') + (bolehAdmin() ? '\nAtau tekan *Bicara dengan admin* untuk dibalas di sini.' : '') : 'Nomor WhatsApp belum diisi. Tekan *Bicara dengan admin* ya.' };
+    }
+    if (ada(t, ['jam buka', 'jam operasional', 'buka jam', 'tutup jam', 'jam berapa', 'hari libur', 'libur'])) return { teks: cab.length ? cab.map(b => '🕘 *' + b.nama + '*: ' + (b.jam_buka || 'hubungi kami')).join('\n') : (S().jam_buka ? '🕘 ' + S().jam_buka : 'Jam buka dapat ditanyakan ke admin.') };
+    if (ada(t, ['stempel', 'stamp', 'kartu member', 'poin', 'loyal', 'hadiah', 'reward'])) { const H = (A.stempelHadiah ? A.stempelHadiah() : []); return { teks: 'Kumpulkan *stempel digital* setiap belanja — tanpa kartu fisik! ' + (H.length ? 'Hadiahnya: ' + H.map(h => h.n + ' stempel → ' + h.label).join(', ') + '. ' : '') + 'Lihat kartu Anda di ' + link('#/stempel', 'Kartu Stempel') + '.' }; }
+    if (ada(t, ['surat', 'asli', 'keaslian', 'garansi', 'sertifikat', 'nota'])) return { teks: 'Setiap perhiasan disertai surat/nota pembelian dan dapat dijual kembali di toko kami sesuai ketentuan buyback. Detail syarat ada di ' + link('#/syarat', 'Syarat & Ketentuan') + '.' };
+    if (ada(t, ['tentang', 'profil toko', 'siapa', 'sejak', 'berdiri'])) return { teks: (S().tentang_ringkas || ('*' + toko + '* — toko emas & perhiasan terpercaya.')) + '\nSelengkapnya: ' + link('#/tentang', 'Tentang Kami') + '.' };
+    if (ada(t, ['privasi', 'data pribadi', 'syarat', 'ketentuan', 'kebijakan', 'refund', 'retur', 'tukar barang'])) return { teks: 'Silakan baca ' + link('#/syarat', 'Syarat & Ketentuan') + ' dan ' + link('#/privasi', 'Kebijakan Privasi') + ' kami. Ada pertanyaan khusus? Tekan *Bicara dengan admin*.' };
+    if (ada(t, ['ongkir', 'kirim', 'pengiriman', 'cod', 'antar'])) return { teks: 'Untuk pengiriman/antar barang, silakan konfirmasi dengan admin: ' + (cab.filter(b => b.nomor_wa).slice(0, 1).map(b => waLink(b.nomor_wa, b.nama)).join('') || 'tekan *Bicara dengan admin*') + '.' };
     if (ada(t, ['ukur', 'ukuran', 'size', 'lingkar'])) return { teks: 'Cara mengukur cincin ada di halaman ' + link('#/ukur-cincin', 'Ukur Cincin') + ' — bisa pakai lingkar jari, diameter cincin lama, atau langsung di layar HP.' };
     if (ada(t, ['jual emas', 'buyback', 'jual kembali', 'tukar tambah', 'jual perhiasan']))
       return { teks: 'Kami membeli kembali emas Anda 💰\n' + (hargaTeks(kadar) || '') + '\nDetail & kalkulator ada di ' + link('#/jual-emas', 'Jual Emas') + '. Harga acuan dapat berubah.' };
@@ -66,14 +78,14 @@
   }
 
   /* ======================= Tampilan ======================= */
-  const fmt = s => esc(s).replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\((#\/[^)\s]*)\)/g, '<a href="$2" data-cl>$1</a>').replace(/\n/g, '<br>');
+  const fmt = s => esc(s).replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\((#\/[^)\s]*)\)/g, '<a href="$2" data-cl>$1</a>').replace(/\[([^\]]+)\]\((https:\/\/wa\.me\/[0-9?=&%a-zA-Z.\-]*)\)/g, '<a href="$2" target="_blank" rel="noopener" class="wa-l">$1</a>').replace(/\n/g, '<br>');
   function bubble(m) {
     const me = m.dari === 'tamu', who = m.dari === 'admin' ? (m.admin || 'Admin') : m.dari === 'ai' ? namaBot() + ' · AI' : m.dari === 'bot' ? namaBot() : '';
     return '<div class="cm ' + (me ? 'me' : 'bt ' + m.dari) + '">' + (who ? '<small>' + esc(who) + '</small>' : '') + '<div class="cb">' + fmt(m.teks) +
       (m.items ? '<div class="cpr">' + m.items.map(p => '<a href="#/produk/' + encodeURIComponent(p.id) + '" data-cl><span style="background-image:url(\'' + esc(img((p.foto || [])[0] || '', 200)) + '\')"></span><b>' + esc(p.nama) + '</b><em>' + (p.harga ? rp(p.harga) : 'Tanya harga') + (p.status === 'Habis' ? ' · habis' : '') + '</em></a>').join('') + '</div>' : '') +
       (m.tambah ? '<div class="mt8">' + fmt(m.tambah) + '</div>' : '') + '</div></div>';
   }
-  const CHIPS = () => [['Harga emas hari ini', 'harga emas hari ini'], ['Cari cincin', 'cincin'], ['Ukur cincin', 'cara ukur cincin'], ['Lokasi toko', 'alamat toko'], ['Promo', 'promo flash sale']];
+  const CHIPS = () => [['Harga emas hari ini', 'harga emas hari ini'], ['Nomor WhatsApp', 'nomor whatsapp toko'], ['Cari cincin', 'cincin'], ['Ukur cincin', 'cara ukur cincin'], ['Lokasi & jam buka', 'alamat toko'], ['Promo', 'promo flash sale']].concat(S().stempel_aktif === 'YA' ? [['Kartu stempel', 'kartu stempel']] : []);
   function build() {
     if (root) return;
     root = document.createElement('div'); root.className = 'chat-w'; root.hidden = true;

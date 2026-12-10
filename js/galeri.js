@@ -225,7 +225,20 @@
     clear() { A.Store.set(FK, []); }
   };
   A.favBtn = (t, id, v) => { const on = Fav.has(t, id); return '<button type="button" class="fav-b' + (v ? ' v' + v : '') + (on ? ' on' : '') + '" data-fav="' + t + ':' + esc(id) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Hapus dari Favorit' : 'Simpan ke Favorit') + '">' + I('favorite', on ? 'fill' : '') + '</button>'; };
-  function favBadge() { const n = Fav.all().length; document.querySelectorAll('[data-nav="favorit"]').forEach(a => { let b = a.querySelector('.fav-n'); if (!n) { if (b) b.remove(); return; } if (!b) { b = document.createElement('span'); b.className = 'fav-n'; a.appendChild(b); } b.textContent = n > 99 ? '99+' : n; }); }
+  // jumlah favorit (produk + foto galeri) di setiap tautan Favorit: menu bawah, navigasi desktop, tombol header, menu
+  function favBadge() {
+    const n = Fav.all().length, t = n > 99 ? '99+' : String(n);
+    document.querySelectorAll('[data-nav="favorit"]').forEach(a => {
+      let b = a.querySelector('.fav-n');
+      if (!n) { if (b) b.remove(); return; }
+      if (!b) { b = document.createElement('b'); b.className = 'fav-n'; b.setAttribute('aria-hidden', 'true'); a.appendChild(b); }
+      if (b.textContent !== t) { b.textContent = t; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+      a.setAttribute('aria-label', 'Favorit (' + n + ')');
+    });
+  }
+  // header & navigasi dibangun ulang saat pengaturan dimuat → pasang ulang lencana
+  if (A.applyChrome && !A.applyChrome._fav) { const orig = A.applyChrome; A.applyChrome = function () { const r = orig.apply(this, arguments); setTimeout(favBadge, 0); return r; }; A.applyChrome._fav = 1; }
+  window.addEventListener('storage', e => { if (e.key && /favorit/.test(e.key)) favBadge(); });
   A.favBadge = favBadge;
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-fav]'); if (!b) return;
