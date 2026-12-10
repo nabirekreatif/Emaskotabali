@@ -174,6 +174,55 @@
       c.addEventListener('input', f); c.addEventListener('change', f); f();
     });
   }
+  /* ---------- Ketentuan buyback + kalkulator nota (v8) ---------- */
+  const potBaik = () => Math.max(0, Math.min(50, Number(T('buyback_pot_baik')) || 8)), potPakai = () => Math.max(0, Math.min(50, Number(T('buyback_pot_pakai')) || 10));
+  function kebijakanBuyback() {
+    const custom = String(T('buyback_kebijakan') || '').trim();
+    const blok = (ic, cls, judul, isi) => '<div class="bb-k ' + cls + '"><span>' + I(ic) + '</span><div><b>' + judul + '</b><p>' + isi + '</p></div></div>';
+    return '<section class="card pad mt12 bb-pol"><h3 class="bb-h">' + I('gavel') + 'Ketentuan Buyback Perhiasan</h3>' +
+      (custom ? '<div class="bb-custom">' + esc(custom).replace(/\n/g, '<br>') + '</div>' :
+      blok('receipt_long', 'a', 'Perhiasan dari toko kami + nota', 'Nilai jual kembali = <b>harga di nota dipotong ' + potBaik() + '%–' + potPakai() + '%</b>. Potongan ' + potBaik() + '% untuk perhiasan yang masih mulus, hingga ' + potPakai() + '% bila ada bekas pemakaian.') +
+      blok('history', 'b', 'Nota lama / dibeli di bawah harga sekarang', 'Tidak dipotong ' + potPakai() + '%. Harga <b>mengikuti harga acuan buyback hari ini</b> sesuai kadar (berat × harga per gram), sehingga bisa <b>lebih tinggi</b> dari harga di nota — tergantung kondisi barang.') +
+      blok('heart_broken', 'c', 'Rusak, patah atau penyok', 'Potongan nota tidak berlaku. Harga dihitung dari <b>harga acuan buyback per gram</b> sesuai kadar emas saat ini.') +
+      '<div class="bb-sum">' + I('verified') + '<span>Kami selalu memakai nilai yang <b>lebih menguntungkan Anda</b> antara harga nota setelah potongan dan harga acuan hari ini (kecuali barang rusak/patah). Harga final ditentukan setelah barang diperiksa di toko.</span></div>') + '</section>';
+  }
+  function kalkNota() {
+    const lm = k => /antam|mulia|\blm\b|ubs|batang/i.test(k.kode + ' ' + k.nama);
+    const ks = KADAR().filter(k => Number(k.buyback) > 0 && k.logam !== 'perak' && !lm(k)).concat(KADAR().filter(k => Number(k.buyback) > 0 && k.logam === 'perak'), KADAR().filter(k => Number(k.buyback) > 0 && k.logam !== 'perak' && lm(k)));
+    const kond = [['baik', 'Mulus seperti baru', potBaik() + '%'], ['pakai', 'Ada bekas pakai', potPakai() + '%'], ['rusak', 'Rusak / patah', 'harga acuan']];
+    return '<div class="nota" data-nota><div class="tb-head"><h3>Kalkulator Buyback dengan Nota</h3><p class="muted small">Isi sesuai nota pembelian Anda.</p></div>' +
+      '<label class="fld"><span>Harga di nota</span><div class="inp-rp"><b>Rp</b><input class="inp" data-nh inputmode="numeric" placeholder="Contoh: 3.500.000" autocomplete="off"></div></label>' +
+      '<div class="f2"><label class="fld"><span>Kadar emas</span><select class="inp" data-nk>' + ks.map(k => '<option value="' + esc(k.kode) + '">' + esc(k.kode + ' — ' + k.nama) + '</option>').join('') + '</select></label>' +
+      '<label class="fld"><span>Berat (gram)</span><input class="inp" data-nb inputmode="decimal" placeholder="Contoh: 3,2"></label></div>' +
+      '<div class="fld"><span>Kondisi barang</span><div class="kond" role="radiogroup">' + kond.map((x, i) => '<button type="button" role="radio" data-kd="' + x[0] + '"' + (i === 0 ? ' class="on" aria-checked="true"' : ' aria-checked="false"') + '><b>' + x[1] + '</b><small>' + x[2] + '</small></button>').join('') + '</div></div>' +
+      '<div class="nota-out" data-out></div>' +
+      '<p class="muted small" style="margin:8px 0 0">' + I('info') + ' Estimasi saja. Nilai final ditentukan setelah pengecekan kadar, berat & kondisi di toko.</p></div>';
+  }
+  function bindNota(root) {
+    const n = root.querySelector('[data-nota]'); if (!n) return;
+    const hEl = n.querySelector('[data-nh]');
+    const num = v => Number(String(v || '').replace(/[^\d]/g, '')) || 0;
+    hEl.addEventListener('input', () => { const v = num(hEl.value), pos = hEl.value.length - hEl.selectionStart; hEl.value = v ? v.toLocaleString('id-ID') : ''; try { const p = Math.max(0, hEl.value.length - pos); hEl.setSelectionRange(p, p); } catch (e) { } });
+    let kd = 'baik';
+    n.querySelectorAll('[data-kd]').forEach(b => b.onclick = () => { kd = b.dataset.kd; n.querySelectorAll('[data-kd]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); f(); });
+    const f = () => {
+      const harga = num(hEl.value), k = kadarOf(n.querySelector('[data-nk]').value), b = Number(String(n.querySelector('[data-nb]').value).replace(',', '.')) || 0;
+      const pot = kd === 'baik' ? potBaik() : potPakai(), A1 = kd === 'rusak' ? 0 : Math.round(harga * (1 - pot / 100)), B1 = k && b ? Math.round(k.buyback * b) : 0;
+      let hasil = 0, alasan = '', ikon = 'info';
+      if (kd === 'rusak') { hasil = B1; alasan = B1 ? 'Barang rusak/patah: mengikuti harga acuan buyback ' + esc(k.kode) + ' hari ini.' : 'Isi kadar & berat untuk menghitung harga acuan.'; ikon = 'heart_broken'; }
+      else if (B1 > A1) { hasil = B1; alasan = 'Harga acuan hari ini <b>lebih tinggi</b> dari harga nota dipotong ' + pot + '% — Anda mendapat harga acuan (biasanya untuk nota lama).'; ikon = 'trending_up'; }
+      else { hasil = A1; alasan = 'Harga nota dipotong ' + pot + '% (' + (kd === 'baik' ? 'kondisi mulus' : 'ada bekas pakai') + ').' + (b ? '' : ' Isi berat untuk membandingkan dengan harga acuan.'); ikon = 'receipt_long'; }
+      hasil = Math.round(hasil / 1000) * 1000;
+      const row = (l, v, c) => '<div class="no-r' + (c ? ' ' + c : '') + '"><span>' + l + '</span><b>' + v + '</b></div>';
+      n.querySelector('[data-out]').innerHTML = (harga || B1) ?
+        (kd !== 'rusak' && harga ? row('Harga di nota', rp(harga)) + row('Potongan ' + pot + '%', '− ' + rp(harga - A1), 'neg') + row('Setelah potongan', rp(A1), A1 >= B1 ? 'pick' : 'dim') : '') +
+        (B1 ? row('Harga acuan hari ini (' + gram(b) + ' gr × ' + rp(k.buyback) + ')', rp(B1), (kd === 'rusak' || B1 > A1) ? 'pick' : 'dim') : '') +
+        '<div class="no-total"><span>Estimasi yang Anda terima</span><b>' + rp(hasil) + '</b></div><div class="no-why">' + I(ikon) + '<span>' + alasan + '</span></div>'
+        : '<div class="no-empty">' + I('calculate') + '<span>Masukkan harga di nota' + (kd === 'rusak' ? ' atau berat' : '') + ' untuk melihat simulasi.</span></div>';
+      Object.assign(n.dataset, { val: hasil, nota: harga, k: k ? k.kode : '', b: b, kond: kd === 'baik' ? 'Mulus' : kd === 'pakai' ? 'Ada bekas pakai' : 'Rusak/patah' });
+    };
+    n.addEventListener('input', f); n.addEventListener('change', f); f();
+  }
   function riwayat() {
     const r = (EM().riwayat || []).map(x => Number(x.spot_emas)).filter(Boolean); if (r.length < 2) return '';
     const mn = Math.min(...r), mx = Math.max(...r), W = 300, H = 60, sx = W / (r.length - 1), y = v => mx === mn ? H / 2 : H - 6 - (v - mn) / (mx - mn) * (H - 12);
@@ -211,18 +260,22 @@
       el.innerHTML = '<div class="col emas-pg">' + goBack('#/') +
         '<div class="jual-hero"><span class="chip chip-gold">' + I('currency_exchange') + 'Buyback Tertinggi</span><h1>' + esc(T('jual_judul')) + '</h1><p>' + esc(T('jual_sub')) + '</p>' +
         '<ul class="checks">' + lines('jual_poin').map(x => '<li>' + I('check_circle') + esc(x) + '</li>').join('') + '</ul></div>' +
-        '<div class="ul-tabs mt16" role="tablist"><button class="on" data-t="tabel">Harga Buyback</button><button data-t="calc">Kalkulator Buyback</button></div>' +
-        '<div class="card pad mt12" data-tb></div>' +
+        '<div class="ul-tabs mt16" role="tablist"><button class="on" data-t="tabel">Harga Buyback</button><button data-t="nota">' + I('receipt_long') + 'Punya Nota</button><button data-t="calc">Hitung Berat</button></div>' +
+        '<div class="card pad mt12" data-tb></div>' + kebijakanBuyback() +
         '<div class="note mt12">' + I('info') + '<div>' + esc(T('jual_catatan')) + '</div></div>' +
         '<div class="row mt16 wrap"><button class="btn btn-wa grow" data-jual>' + I('chat', 'fill') + 'Jual via WhatsApp</button><a class="btn btn-ghost grow" href="#/lokasi">' + I('storefront') + 'Lokasi Toko</a></div></div>';
       const tb = el.querySelector('[data-tb]');
       const draw = t => {
-        tb.innerHTML = t === 'calc' ? kalkulator('buyback') : '<div class="tb-head"><h3>Harga Buyback Emas</h3><p class="muted small">Update: ' + esc(tgl(e.update) || 'hari ini') + '</p></div>' + tabelHarga('buyback');
-        bindCalc(tb);
+        tb.innerHTML = t === 'calc' ? kalkulator('buyback') : t === 'nota' ? kalkNota() : '<div class="tb-head"><h3>Harga Buyback Emas</h3><p class="muted small">Update: ' + esc(tgl(e.update) || 'hari ini') + '</p></div>' + tabelHarga('buyback') +
+          '<button type="button" class="bb-cta" data-kenota>' + I('calculate') + '<span><b>Punya nota pembelian dari toko kami?</b><small>Hitung estimasi buyback dari harga nota →</small></span></button>';
+        bindCalc(tb); bindNota(tb);
+        const kn = tb.querySelector('[data-kenota]'); if (kn) kn.onclick = () => el.querySelector('.ul-tabs [data-t="nota"]').click();
       };
       el.querySelector('.ul-tabs').onclick = ev => { const b = ev.target.closest('[data-t]'); if (!b) return; el.querySelectorAll('.ul-tabs button').forEach(x => x.classList.toggle('on', x === b)); draw(b.dataset.t); };
       draw('tabel');
       el.querySelector('[data-jual]').onclick = () => {
+        const n = el.querySelector('[data-nota]');
+        if (n && Number(n.dataset.val)) return A.pickBranch('Halo ' + toko() + ', saya mau jual perhiasan yang ada notanya.\nHarga di nota: ' + rp(n.dataset.nota) + '\nKadar: ' + (n.dataset.k || '-') + (Number(n.dataset.b) ? '\nBerat: ' + gram(n.dataset.b) + ' gram' : '') + '\nKondisi: ' + n.dataset.kond + '\nEstimasi kalkulator: ' + rp(n.dataset.val) + '\nMohon info selanjutnya. Terima kasih.', { title: 'Jual Emas — pilih toko', track: 'jual' });
         const c = el.querySelector('[data-calc]'), k = c && c.dataset.k, b = c && Number(c.dataset.b);
         A.pickBranch(A.isiPesan(T('teks_pesan_jual'), { toko: toko(), cabang: '', kadar: k || '-', berat: b ? gram(b) : '-', estimasi: c && Number(c.dataset.val) ? rp(c.dataset.val) : '-' }).replace(/ {2,}/g, ' ').replace(' ,', ','), { title: 'Jual Emas — pilih toko', track: 'jual' });
       };

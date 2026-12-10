@@ -65,6 +65,7 @@
     { g: 'Pemasaran' },
     { id: 'notif', t: 'WhatsApp & Notifikasi', i: 'forum' },
     { id: 'jadwal', t: 'Jadwal Share WA', i: 'schedule_send' },
+    { id: 'og', t: 'Link Pratinjau', i: 'share' },
     { id: 'crm', t: 'CRM Kontak', i: 'contacts' },
     { g: 'Sistem' },
     { id: 'sistem', t: 'Backend GAS & Database', i: 'dns' },
@@ -200,7 +201,7 @@
   VIEWS.menu = function (m) {
     const groups = []; let cur = { g: 'Utama', it: [] }; groups.push(cur);
     MENU.forEach(x => { if (x.hide) return; if (x.g) { if (!isSA() && x.g !== 'Toko Emas') return; cur = { g: x.g, it: [] }; groups.push(cur); return; } if (x.all || isSA()) cur.it.push(x); });
-    const DESK = { beranda: 'Ringkasan & statistik', produk: 'Tambah, edit, stok & harga', emas: 'Harga per kadar, manual / otomatis', bid: 'Sesi tawar live, pemenang & kode', chat: 'Balas chat, bot otomatis & asisten AI', halaman: 'Poster tiap halaman, widget harga & banner promo', info: 'Tampilan PC, Tentang Kami, Syarat & Privasi', stempel: 'Scan QR pelanggan, tambah stempel & tukar hadiah', jadwal: 'Bagikan produk/galeri otomatis ke grup & pelanggan WA', lelang: 'Promo cepat, booking & tukar kode', galeri: 'Custom, Pre-Order, Ready Stock, Perak & galeri baru', watermark: 'Logo/teks otomatis di setiap foto', sistem: 'Status API, kapasitas, backup & pemulihan', sewa: 'Pengajuan sewa member', member: 'Verifikasi KTP, nota & lelang', tampilan: 'Bagian, menu, warna & teks', banner: 'Foto promo bergeser', popup: 'Gambar pop-up saat dibuka', bayar: 'Rekening & QRIS', cabang: 'Outlet, WA & sosmed', layanan: 'Halaman layanan', notif: 'Blast & notifikasi WA', crm: 'Data kontak pelanggan', pengguna: 'Akun admin outlet', migrasi: 'Impor data lama', log: 'Riwayat perubahan', akun: 'Profil & ganti sandi' };
+    const DESK = { beranda: 'Ringkasan & statistik', produk: 'Tambah, edit, stok & harga', emas: 'Harga per kadar, manual / otomatis', bid: 'Sesi tawar live, pemenang & kode', chat: 'Balas chat, bot otomatis & asisten AI', halaman: 'Poster tiap halaman, widget harga & banner promo', info: 'Tampilan PC, Tentang Kami, Syarat & Privasi', stempel: 'Scan QR pelanggan, tambah stempel & tukar hadiah', jadwal: 'Bagikan produk/galeri otomatis ke grup & pelanggan WA', og: 'Gambar & judul produk saat link dibagikan', lelang: 'Promo cepat, booking & tukar kode', galeri: 'Custom, Pre-Order, Ready Stock, Perak & galeri baru', watermark: 'Logo/teks otomatis di setiap foto', sistem: 'Status API, kapasitas, backup & pemulihan', sewa: 'Pengajuan sewa member', member: 'Verifikasi KTP, nota & lelang', tampilan: 'Bagian, menu, warna & teks', banner: 'Foto promo bergeser', popup: 'Gambar pop-up saat dibuka', bayar: 'Rekening & QRIS', cabang: 'Outlet, WA & sosmed', layanan: 'Halaman layanan', notif: 'Blast & notifikasi WA', crm: 'Data kontak pelanggan', pengguna: 'Akun admin outlet', migrasi: 'Impor data lama', log: 'Riwayat perubahan', akun: 'Profil & ganti sandi' };
     m.innerHTML = '<div class="adm-me"><span class="avatar-i">' + esc((A.user.nama || 'A').slice(0, 1).toUpperCase()) + '</span><div class="grow"><b class="ell">' + esc(A.user.nama) + '</b><span class="muted tiny">' + (isSA() ? 'Superadmin' : 'Admin ' + cabNama(A.user.cabang)) + '</span></div><a class="btn btn-ghost btn-sm" href="#/akun">' + I('person') + 'Akun</a></div>' +
       groups.filter(g => g.it.length).map(g => '<div class="adm-grp">' + esc(g.g) + '</div><div class="adm-tiles">' + g.it.map(x => '<a href="#/' + x.id + '">' + I(x.i) + '<b>' + esc(x.t) + '</b><small>' + esc(DESK[x.id] || '') + '</small></a>').join('') + '</div>').join('') +
       '<div class="adm-grp">Lainnya</div><div class="adm-tiles"><a href="' + SITUS() + '" target="_blank">' + I('open_in_new') + '<b>Lihat Link Bio</b><small>Buka halaman publik</small></a><button data-nk-license>' + I('key') + '<b>Lisensi</b><small>Aktivasi template</small></button>' +
@@ -1213,6 +1214,10 @@
       P.map(([k, n, ic]) => '<details class="pst"><summary><span class="pst-th">' + I(ic) + '</span><span class="grow"><b>' + esc(s['info_' + k + '_judul'] || n) + '</b><small class="muted"> · ' + (s['info_' + k] ? 'teks sendiri' : 'teks bawaan') + '</small></span>' + I('expand_more') + '</summary>' +
         '<form class="f" data-ik="' + k + '">' + form([{ k: 'info_' + k + '_judul', t: 'Judul halaman', ph: n }].concat(k === 'tentang' ? [{ k: 'info_tentang_foto', t: 'Foto toko (opsional)', type: 'image', folder: 'Banner' }] : [{ k: 'info_' + k + '_tgl', t: 'Tanggal berlaku', ph: 'mis. 10 Desember 2026', half: 1 }]).concat([{ k: 'info_' + k, t: 'Isi halaman', type: 'textarea', rows: 12 }]), Object.assign({}, s, { ['info_' + k]: s['info_' + k] || D[k] || '' })) +
         '<div class="row" style="gap:8px"><button class="btn btn-ink btn-sm" data-go>' + I('save') + 'Simpan</button><button type="button" class="btn btn-soft btn-sm" data-def>' + I('restart_alt') + 'Pakai teks bawaan</button><a class="btn btn-soft btn-sm" href="../#/' + k + '" target="_blank" rel="noopener">' + I('visibility') + 'Lihat</a></div></form></details>').join('') + '</div>';
+    const BB = [{ k: 'buyback_pot_baik', t: 'Potongan nota — kondisi mulus (%)', ph: '8', half: 1 }, { k: 'buyback_pot_pakai', t: 'Potongan nota — ada bekas pakai (%)', ph: '10', half: 1 },
+      { k: 'buyback_kebijakan', t: 'Teks ketentuan buyback sendiri (opsional)', type: 'textarea', rows: 5, hint: 'Kosongkan untuk memakai teks bawaan yang rapi (3 poin + penjelasan) di halaman Jual Emas' }];
+    m.insertAdjacentHTML('beforeend', '<div class="panel"><div class="panel-h"><h3>' + I('currency_exchange') + 'Ketentuan & kalkulator buyback nota</h3><a class="btn btn-soft btn-sm" href="../#/jual-emas" target="_blank" rel="noopener">' + I('visibility') + 'Lihat</a></div><form class="f" data-bb>' + form(BB, { buyback_pot_baik: s.buyback_pot_baik || '8', buyback_pot_pakai: s.buyback_pot_pakai || '10', buyback_kebijakan: s.buyback_kebijakan || '' }) + '<button class="btn btn-ink btn-block" data-go>' + I('save') + 'Simpan</button></form></div>');
+    const bbf = m.querySelector('[data-bb]'); bbf.onsubmit = async e => { e.preventDefault(); const d = read(bbf, BB); if (!(+d.buyback_pot_baik >= 0 && +d.buyback_pot_pakai >= +d.buyback_pot_baik && +d.buyback_pot_pakai <= 50)) return A.toast('Isi persen 0–50, dan potongan "bekas pakai" ≥ "mulus"', 'err'); const r = await saveSet(d, bbf.querySelector('[data-go]')); if (r.success) A.toast('Ketentuan buyback disimpan'); };
     const lf = m.querySelector('[data-l]');
     lf.onsubmit = async e => { e.preventDefault(); const r = await saveSet(read(lf, L), lf.querySelector('[data-go]')); if (r.success) A.toast('Beranda desktop disimpan'); };
     const tt = m.querySelector('[name="info_tautan_tampil"]'); if (tt) tt.onchange = () => saveSet({ info_tautan_tampil: tt.checked ? 'YA' : 'TIDAK' });
@@ -1223,7 +1228,7 @@
         const r = await saveSet(d, f.querySelector('[data-go]')); if (r.success) A.toast('Halaman disimpan'); }; });
   };
   /* ======================= v7: KARTU STEMPEL (kasir + pelanggan + pengaturan) ======================= */
-  let stpTab = 'kasir', stpScan = null, stpSel = null, stpF = 'semua';
+  let stpTab = 'kasir', stpScan = null, stpSel = null, stpF = 'semua', stpJenisIdx = 0;
   const situsDasar = () => { const h = location.href.split('#')[0].split('?')[0]; return /\/admin\/?(index\.html)?$/.test(h) ? h.replace(/admin\/?(index\.html)?$/, '') : /\/p\/admin(\.html)?$/.test(h) ? location.origin + '/' : h.replace(/[^/]*$/, ''); };
   const dots = (st, cfg) => { const hd = {}; (cfg.hadiah || []).forEach(h => hd[h.n] = 1); return '<div class="kas-dots">' + Array.from({ length: cfg.slot }, (x, i) => '<i class="' + (i < st.saldo ? 'on' : '') + (hd[i + 1] ? ' gift' : '') + '">' + (hd[i + 1] ? I('redeem') : i < st.saldo ? I('check') : '') + '</i>').join('') + '</div>'; };
   function stopScan() { if (stpScan) { try { stpScan.stop(); } catch (e) { } stpScan = null; } }
@@ -1292,21 +1297,24 @@
       '<div style="text-align:right"><b style="font:800 26px var(--f-head);color:var(--amber-ink)">' + st.saldo + '</b><span class="muted">/' + cfg.slot + '</span></div></div>' + dots(st, cfg) +
       (st.siap.length ? '<div class="note ok">' + I('celebration') + '<div><b>Hadiah siap ditukar</b><div class="row wrap mt8" style="gap:6px">' + st.siap.map(h => '<button class="btn btn-amber btn-sm" data-tukar="' + h.n + '">' + I('redeem') + 'Tukar: ' + esc(h.label) + '</button>').join('') + '</div></div></div>'
         : st.berikut ? '<p class="muted small" style="margin:0 0 10px">Tinggal <b>' + st.berikut.sisa + '</b> stempel lagi → ' + esc(st.berikut.label) + '</p>' : '') +
+      '<div class="muted small" style="margin-top:6px">Jenis transaksi</div><div class="kas-jenis" data-jenis>' + (cfg.jenis || ['Belanja perhiasan']).map((j, i) => '<button type="button" data-j="' + esc(j) + '"' + (i === (stpJenisIdx < (cfg.jenis || []).length ? stpJenisIdx : 0) ? ' class="on"' : '') + '>' + esc(j) + '</button>').join('') + '</div>' +
       '<div class="row" style="gap:8px;margin-top:8px"><select class="inp" data-jml style="width:84px">' + [1, 2, 3].map(n => '<option value="' + n + '">+' + n + '</option>').join('') + '</select><input class="inp grow" data-cat placeholder="Catatan (opsional, mis. no. nota)" style="min-width:0"></div>' +
       '<button class="btn btn-amber btn-block btn-lg mt8" data-plus>' + I('add_circle') + 'Tambah Stempel</button>' +
       '<div class="row wrap mt8" style="gap:6px"><button class="btn btn-ghost btn-sm" data-rw>' + I('history') + 'Riwayat</button>' + (isSA() ? '<button class="btn btn-ghost btn-sm" data-kor>' + I('edit_note') + 'Koreksi / pindah kartu kertas</button>' : '') + waBtn(x.hp, 'Halo kak ' + String(x.nama).split(' ')[0] + ', terima kasih sudah berbelanja di ' + ((B().settings || {}).nama_toko || '') + '. Kartu stempel kakak sekarang ' + st.saldo + '/' + cfg.slot + '.', 'Kirim info') + '</div></div>';
     const plus = async (paksa) => {
       const btn = box.querySelector('[data-plus]');
-      const r = await A.api('stp.tambah', { member_id: x.id, jumlah: +box.querySelector('[data-jml]').value, catatan: box.querySelector('[data-cat]').value, paksa: !!paksa });
+      const jb = box.querySelector('[data-jenis] .on');
+      const r = await A.api('stp.tambah', { member_id: x.id, jumlah: +box.querySelector('[data-jml]').value, catatan: box.querySelector('[data-cat]').value, transaksi: jb ? jb.dataset.j : '', paksa: !!paksa });
       if (!r.success) {
         if (r.data && r.data.code === 'JEDA') { if (await A.confirm(r.message + '\n\nTetap tambahkan stempel?', 'Ya, ada transaksi baru')) plus(true); return; }
         return A.toast(r.message, 'err');
       }
-      if (A.sound) A.sound('ok'); if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
+      if (A.sound) A.sound('ok'); if (navigator.vibrate) navigator.vibrate([25, 45, 110]);
       A.toast('✓ ' + r.message + (r.data.hadiahBaru.length ? ' · 🎁 hadiah terbuka!' : ''));
       x.state = r.data.state; panelMember(box, x, cfg); btn.blur();
     };
     box.querySelector('[data-plus]').onclick = () => plus(false);
+    box.querySelectorAll('[data-j]').forEach((b, i) => b.onclick = () => { stpJenisIdx = i; box.querySelectorAll('[data-j]').forEach(z => z.classList.toggle('on', z === b)); });
     box.querySelectorAll('[data-tukar]').forEach(b => b.onclick = async () => {
       const h = st.siap.find(z => z.n === +b.dataset.tukar);
       if (!(await A.confirm('Tukar hadiah "' + h.label + '" untuk ' + x.nama + '?' + (h.n >= cfg.slot ? '\nKartu akan dimulai dari awal.' : ''), 'Tukar sekarang'))) return;
@@ -1314,7 +1322,7 @@
     });
     box.querySelector('[data-rw]').onclick = async () => {
       const r = await A.api('stp.riwayat', { member_id: x.id }); if (!r.success) return A.toast(r.message, 'err');
-      A.sheet('<div class="list">' + (r.data.riwayat.length ? r.data.riwayat.map(z => '<div class="li"><span class="avatar-i">' + I(z.jenis === 'TUKAR' ? 'redeem' : z.jenis === 'KOREKSI' ? 'edit_note' : 'add_circle') + '</span><div class="grow"><b class="ell">' + (z.jenis === 'TUKAR' ? 'Tukar: ' + esc(z.hadiah) : (z.jumlah > 0 ? '+' : '') + z.jumlah + ' stempel' + (z.jenis === 'KOREKSI' ? ' (koreksi)' : '')) + '</b><div class="meta">' + esc([new Date(z.waktu).toLocaleString('id-ID'), z.kasir, z.cabang, z.catatan].filter(Boolean).join(' · ')) + '</div></div></div>').join('') : '<div class="empty"><p>Belum ada riwayat.</p></div>') + '</div>', { title: 'Riwayat · ' + x.nama });
+      A.sheet('<div class="list">' + (r.data.riwayat.length ? r.data.riwayat.map(z => '<div class="li"><span class="avatar-i">' + I(z.jenis === 'TUKAR' ? 'redeem' : z.jenis === 'KOREKSI' ? 'edit_note' : 'add_circle') + '</span><div class="grow"><b class="ell">' + (z.jenis === 'TUKAR' ? 'Tukar: ' + esc(z.hadiah) : (z.jumlah > 0 ? '+' : '') + z.jumlah + ' stempel' + (z.jenis === 'KOREKSI' ? ' (koreksi)' : z.transaksi ? ' · ' + esc(z.transaksi) : '')) + '</b><div class="meta">' + esc([new Date(z.waktu).toLocaleString('id-ID'), z.kasir, z.cabang, z.catatan].filter(Boolean).join(' · ')) + '</div></div></div>').join('') : '<div class="empty"><p>Belum ada riwayat.</p></div>') + '</div>', { title: 'Riwayat · ' + x.nama });
     };
     const kb = box.querySelector('[data-kor]'); if (kb) kb.onclick = () => {
       const o = A.sheet('<form class="f"><p class="muted" style="margin:0">Tambah (mis. <b>6</b>) atau kurangi (mis. <b>-1</b>) stempel. Untuk memindahkan kartu kertas lama, isi jumlah stempelnya & tulis alasannya.</p><div class="fld"><label>Jumlah</label><input name="jumlah" inputmode="numeric" required></div><div class="fld"><label>Alasan (wajib)</label><input name="catatan" required placeholder="Pindahan kartu kertas"></div><button class="btn btn-ink btn-block" data-s>' + I('save') + 'Simpan koreksi</button></form>', { title: 'Koreksi stempel' });
@@ -1341,7 +1349,7 @@
     box.querySelector('[data-q]').oninput = draw; draw();
   }
   function stpSetelan(box) {
-    const s = Object.assign({ stempel_aktif: 'TIDAK', stempel_judul: 'Kartu Stempel Digital', stempel_hadiah: '5|Gratis cuci emas\n10|Potongan 10% perhiasan\n15|Souvenir eksklusif', stempel_jeda_jam: '12', stempel_lama_hari: '21', stempel_ikon: 'diamond', stempel_warna: '#B8892B',
+    const s = Object.assign({ stempel_model: 'metal', stempel_aksen: '#D4AF37', stempel_sub: 'LOYALTY PASS', stempel_jenis: 'Belanja perhiasan\nCuci emas\nBeli kotak perhiasan\nServis / patri perhiasan\nJual emas (buyback)\nLainnya', stempel_aktif: 'TIDAK', stempel_judul: 'Kartu Stempel Digital', stempel_hadiah: '5|Gratis cuci emas\n10|Potongan 10% perhiasan\n15|Souvenir eksklusif', stempel_jeda_jam: '12', stempel_lama_hari: '21', stempel_ikon: 'diamond', stempel_warna: '#7A1F2B',
       stempel_info: 'Dapatkan 1 stempel setiap transaksi. Tunjukkan QR kartu ini ke kasir.', stempel_sapa: 'Halo kak {nama} 👋\nKami kangen nih di {toko}. Kartu stempel kakak sudah {saldo}/{slot} — tinggal {sisa} stempel lagi untuk dapat *{hadiah}* 🎁\nYuk mampir lagi ya!', stempel_notif: 'TIDAK' }, vals());
     ['stempel_hadiah', 'stempel_sapa', 'stempel_info', 'stempel_judul'].forEach(k => { if (!vals()[k]) s[k] = s[k]; });
     const SP = [{ k: 'stempel_aktif', t: 'Aktifkan program kartu stempel', type: 'switch', yaTidak: 1, hint: 'Menu Kartu Stempel muncul untuk pelanggan' },
@@ -1349,15 +1357,41 @@
       { k: 'stempel_hadiah', t: 'Hadiah (satu per baris: jumlah|hadiah)', type: 'textarea', rows: 4, hint: 'Contoh 5|Gratis cuci emas. Angka terbesar = jumlah kotak di kartu (maks. 30); kartu mulai baru setelah hadiah terakhir ditukar.' },
       { k: 'stempel_jeda_jam', t: 'Batas stempel per pelanggan', type: 'select', half: 1, opts: [['0', 'Tanpa batas'], ['6', '1× per 6 jam'], ['12', '1× per 12 jam'], ['20', '1× per hari']] },
       { k: 'stempel_lama_hari', t: 'Dianggap "lama tidak mampir"', type: 'select', half: 1, opts: ['14', '21', '30', '45', '60'].map(x => [x, x + ' hari'])  },
-      { k: 'stempel_warna', t: 'Warna kartu (hex)', ph: '#B8892B', half: 1 }, { k: 'stempel_notif', t: 'Kirim WA otomatis ke pelanggan saat dapat stempel', type: 'switch', yaTidak: 1, hint: 'Butuh WhatsApp (Fonnte) aktif' },
+      { k: 'stempel_sub', t: 'Tulisan kecil di depan kartu', ph: 'LOYALTY PASS', half: 1 }, { k: 'stempel_model', t: 'Model kartu', type: 'select', half: 1, opts: [['metal', 'Metal'], ['glossy', 'Glossy'], ['flat', 'Flat'], ['gambar', 'Gambar kustom']] },
+      { k: 'stempel_warna', t: 'Warna utama (hex)', ph: '#7A1F2B', half: 1 }, { k: 'stempel_aksen', t: 'Warna aksen (hex)', ph: '#D4AF37', half: 1 },
+      { k: 'stempel_bg_depan', t: 'Gambar latar sisi depan (model Gambar kustom)', type: 'image', folder: 'Banner', hint: 'Ukuran ideal 1600 × 1009 px' },
+      { k: 'stempel_bg_belakang', t: 'Gambar latar sisi belakang', type: 'image', folder: 'Banner', hint: 'Bagian stempel — pilih gambar yang tidak ramai' },
+      { k: 'stempel_jenis', t: 'Jenis transaksi (satu per baris)', type: 'textarea', rows: 5, hint: 'Dipilih kasir saat memberi stempel & tampil di riwayat pelanggan' },
+      { k: 'stempel_notif', t: 'Kirim WA otomatis ke pelanggan saat dapat stempel', type: 'switch', yaTidak: 1, hint: 'Butuh WhatsApp (Fonnte) aktif' },
       { k: 'stempel_info', t: 'Keterangan di kartu', type: 'textarea', rows: 2 },
       { k: 'stempel_sapa', t: 'Template pesan "Sapa" (pelanggan lama tidak mampir)', type: 'textarea', rows: 4, hint: 'Kata otomatis: {nama} {toko} {saldo} {slot} {sisa} {hadiah}' }];
     const url = situsDasar() + '#/stempel';
-    box.innerHTML = '<div class="panel"><div class="panel-h"><h3>' + I('settings') + 'Pengaturan kartu</h3><a class="btn btn-soft btn-sm" href="' + esc(url) + '" target="_blank" rel="noopener">' + I('visibility') + 'Lihat kartu</a></div><form class="f" data-s>' + form(SP, s) + '<button class="btn btn-ink btn-block mt8" data-go>' + I('save') + 'Simpan</button></form></div>' +
+    box.innerHTML = '<div class="panel"><div class="panel-h"><h3>' + I('style') + 'Desain kartu</h3></div><div class="stp-prev-adm" data-pv></div>' +
+      '<div class="muted small">Model kartu</div><div class="lc-models">' + [['metal', 'Metal'], ['glossy', 'Glossy'], ['flat', 'Flat'], ['gambar', 'Gambar']].map(x => '<button type="button" data-model="' + x[0] + '"><i></i>' + x[1] + '</button>').join('') + '</div>' +
+      '<div class="muted small">Warna siap pakai</div><div class="lc-presets">' + Object.entries(A.STEMPEL_PRESET || {}).map(([k, v]) => '<button type="button" data-pre="' + k + '" title="' + k + '" style="background:linear-gradient(135deg,' + v[0] + ' 50%,' + v[1] + ' 50%)"></button>').join('') + '</div>' +
+      '<p class="muted small" style="margin:0">Atur lebih lanjut (warna hex, gambar latar) di form Pengaturan kartu di bawah. Tekan Simpan setelah selesai.</p></div>' +
+      '<div class="panel"><div class="panel-h"><h3>' + I('settings') + 'Pengaturan kartu</h3><a class="btn btn-soft btn-sm" href="' + esc(url) + '" target="_blank" rel="noopener">' + I('visibility') + 'Lihat kartu</a></div><form class="f" data-s>' + form(SP, s) + '<button class="btn btn-ink btn-block mt8" data-go>' + I('save') + 'Simpan</button></form></div>' +
       '<div class="panel"><div class="panel-h"><h3>' + I('qr_code_2') + 'QR Toko untuk meja kasir</h3><button class="btn btn-soft btn-sm" data-print>' + I('print') + 'Cetak</button></div><p class="muted small" style="margin-top:0">Cetak & pasang di meja kasir. Pelanggan scan → daftar member → kartu stempel digital langsung jadi.</p>' +
       '<div class="stp-poster" data-poster><small style="letter-spacing:.1em;text-transform:uppercase;opacity:.7">' + esc(s.nama_toko || '') + '</small><h3>' + esc(s.stempel_judul) + '</h3><div style="opacity:.85;font-size:13px">Scan untuk daftar & kumpulkan stempel tiap belanja</div><div class="q">' + (window.QR ? QR.svg(url, { ecl: 'M' }) : '') + '</div><div style="font-size:12px;opacity:.75">' + esc(url.replace(/^https?:\/\//, '')) + '</div></div></div>' +
       '<div class="panel"><div class="panel-h"><h3>' + I('help') + 'Panduan singkat kasir</h3></div><ol class="muted small" style="margin:0;padding-left:18px;line-height:1.8"><li>Pelanggan baru scan <b>QR Toko</b> → daftar dengan nama & WhatsApp.</li><li>Saat bayar, buka <b>Kartu Stempel → Scan & Stempel</b>, scan QR di HP pelanggan → <b>Tambah Stempel</b>.</li><li>Jika hadiah terbuka, tombol <b>Tukar</b> muncul → klik setelah hadiah diberikan.</li><li>Pemilik memantau tab <b>Pelanggan & Sapa</b> → tekan <b>Sapa</b> untuk mengirim pesan WhatsApp siap kirim.</li><li>Kartu kertas lama? Gunakan <b>Koreksi</b> untuk memindahkan jumlah stempelnya.</li></ol></div>';
     const f = box.querySelector('[data-s]');
+    bindUploads(f);
+    const fv = k => { const x = f.querySelector('[name="' + k + '"]'); return x ? x.value : ''; };
+    const pratinjau = () => {
+      if (!A.kartuStempel) return;
+      const hd = []; String(fv('stempel_hadiah')).split('\n').forEach(b => { const mm = b.trim().match(/^(\d{1,2})\s*[|:=-]\s*(.+)$/); if (mm) hd.push({ n: +mm[1], label: mm[2] }); }); hd.sort((a, b) => a.n - b.n);
+      const slot = Math.max(5, Math.min(30, (hd[hd.length - 1] || { n: 10 }).n));
+      const d = { cfg: { slot, hadiah: hd, ikon: fv('stempel_ikon') || 'diamond', warna: fv('stempel_warna') || '#7A1F2B', aksen: fv('stempel_aksen') || '#D4AF37', model: fv('stempel_model') || 'metal', sub: fv('stempel_sub') || 'LOYALTY PASS',
+        judul: fv('stempel_judul'), info: fv('stempel_info'), toko: s.nama_toko, logo: s.logo_url, bgDepan: fv('stempel_bg_depan'), bgBelakang: fv('stempel_bg_belakang') },
+        state: { saldo: Math.max(0, slot - 2), ditukar: [], siap: [] }, member: { nama: 'Rina Wulandari' }, kode: 'STP.CONTOH', kodePendek: 'LRVA-KUSA' };
+      const pv = box.querySelector('[data-pv]'), b = !!pv.querySelector('.lc.flip'); pv.innerHTML = A.kartuStempel(d, { belakang: b }); A.bindKartu(pv);
+      box.querySelectorAll('[data-model]').forEach(x => x.classList.toggle('on', x.dataset.model === d.cfg.model));
+      box.querySelectorAll('[data-pre]').forEach(x => { const v = A.STEMPEL_PRESET[x.dataset.pre]; x.classList.toggle('on', v[0].toLowerCase() === String(d.cfg.warna).toLowerCase()); });
+    };
+    const setF = (k, v) => { const x = f.querySelector('[name="' + k + '"]'); if (x) { x.value = v; x.dispatchEvent(new Event('change', { bubbles: true })); } };
+    box.querySelectorAll('[data-model]').forEach(b => b.onclick = () => { setF('stempel_model', b.dataset.model); pratinjau(); });
+    box.querySelectorAll('[data-pre]').forEach(b => b.onclick = () => { const v = A.STEMPEL_PRESET[b.dataset.pre]; setF('stempel_warna', v[0]); setF('stempel_aksen', v[1]); pratinjau(); });
+    f.addEventListener('input', pratinjau); f.addEventListener('change', pratinjau); pratinjau();
     f.onsubmit = async e => { e.preventDefault(); const d = read(f, SP);
       if (!String(d.stempel_hadiah).split('\n').some(b => /^\s*\d{1,2}\s*[|:=-]\s*\S/.test(b))) return A.toast('Isi minimal satu hadiah, format 5|Gratis cuci emas', 'err');
       const r = await saveSet(d, f.querySelector('[data-go]')); if (r.success) A.toast('Pengaturan kartu stempel disimpan'); };
@@ -1461,6 +1495,41 @@
     f.onsubmit = async e => { e.preventDefault(); const r = await call('tpl.simpan', { id: t.id || '', nama: f.nama.value, sumber: f.sumber.value, isi: f.isi.value }, f.querySelector('[data-s]'), { silent: 1 }); if (r.success) { jdwData = r.data; o.close(); jdwGambar(m); } };
     const h = f.querySelector('[data-h]'); if (h) h.onclick = async () => { const r = await call('tpl.hapus', { id: t.id }, h, { silent: 1 }); if (r.success) { jdwData = r.data; o.close(); jdwGambar(m); } };
   }
+  /* ======================= v8: LINK PRATINJAU (Open Graph) ======================= */
+  VIEWS.og = async function (m) {
+    m.innerHTML = head('Link Pratinjau') + '<div data-ob><div class="skel" style="height:240px"></div></div>';
+    const r = await A.api('og.data'); if (!m.isConnected) return;
+    const box = m.querySelector('[data-ob]');
+    if (!r.success) { box.innerHTML = '<div class="note red">' + esc(r.message) + '</div>'; return; }
+    const d = r.data, siap = d.aktif === 'YA' && d.token && d.repo;
+    box.innerHTML = '<div class="og-demo"><div class="og-bubble"><div class="og-card"><div class="og-img">' + I('image') + '</div><div class="og-tx"><b>Cincin Emas 24K Motif Daun — Rp2.450.000</b><span>Cincin · 24K · 2,1 gr • ' + esc((B().settings || {}).nama_toko || 'Toko Emas') + '</span><small>' + esc((d.base || 'namaanda.github.io/toko-link/').replace(/^https?:\/\//, '')) + '</small></div></div><span class="og-url">' + esc(d.base || 'https://…/produk/…') + '</span></div>' +
+      '<p class="muted small">Seperti Shopee: setiap produk, foto galeri & halaman punya <b>gambar, judul, harga & deskripsi sendiri</b> saat link dibagikan ke WhatsApp, Facebook, Telegram atau X.</p></div>' +
+      '<div class="panel"><div class="panel-h"><h3>' + I(siap ? 'check_circle' : 'settings') + 'Status: ' + (siap ? 'aktif' : 'belum aktif') + '</h3>' + (siap ? '<button class="btn btn-amber btn-sm" data-sync>' + I('sync') + 'Sinkronkan sekarang</button>' : '') + '</div>' +
+      (d.terakhir ? '<p class="muted small" style="margin-top:0">Terakhir diperbarui ' + esc(new Date(d.terakhir).toLocaleString('id-ID')) + '. Perubahan produk/galeri ikut otomatis tiap ±10 menit.</p>' : '') +
+      (d.galat ? '<div class="note red">' + I('error') + '<div>' + esc(d.galat) + '</div></div>' : '') +
+      (siap && d.contoh && d.contoh.url ? '<div class="row wrap" style="gap:6px"><a class="btn btn-soft btn-sm" target="_blank" rel="noopener" href="' + esc(d.contoh.url) + '">' + I('open_in_new') + 'Contoh: ' + esc(d.contoh.nama) + '</a><a class="btn btn-soft btn-sm" target="_blank" rel="noopener" href="https://developers.facebook.com/tools/debug/?q=' + encodeURIComponent(d.contoh.url) + '">' + I('bug_report') + 'Cek pratinjau (Facebook Debugger)</a></div>' : '') + '</div>' +
+      '<div class="panel"><div class="panel-h"><h3>' + I('tune') + 'Pengaturan</h3></div><form class="f" data-f>' +
+      form([{ k: 'aktif', t: 'Aktifkan link pratinjau', type: 'switch', yaTidak: 1 },
+        { k: 'repo', t: 'Repo GitHub khusus bagikan', ph: 'nabirekreatif/emaskotabali-link', hint: 'Repo BARU & terpisah dari repo aplikasi (lihat panduan di bawah)' },
+        { k: 'token', t: 'Token GitHub (fine-grained)', ph: d.token ? 'Tersimpan: ' + d.token + ' — kosongkan bila tidak diganti' : 'github_pat_…', hint: 'Disimpan aman di server (Script Properties), tidak pernah tampil di situs' },
+        { k: 'branch', t: 'Branch', ph: 'main', half: 1 }, { k: 'base', t: 'Alamat halaman bagikan (opsional)', ph: 'otomatis: https://pemilik.github.io/nama-repo/', half: 1 },
+        { k: 'judul', t: 'Judul saat link beranda dibagikan', ph: ((B().settings || {}).nama_toko || 'Toko') + ' — Toko Emas & Perhiasan' },
+        { k: 'deskripsi', t: 'Deskripsi singkat', type: 'textarea', rows: 2 }, { k: 'cover', t: 'Gambar sampul (1200×630)', type: 'image', folder: 'Banner', hint: 'Kosong = gambar slide promo pertama' }],
+        { aktif: d.aktif, repo: d.repo, branch: d.branch, base: d.base && !/github\.io/.test(d.base) ? d.base : '', judul: d.judul, deskripsi: d.deskripsi, cover: d.cover }) +
+      '<button class="btn btn-ink btn-block" data-go>' + I('save') + 'Simpan</button></form></div>' +
+      '<div class="panel"><div class="panel-h"><h3>' + I('school') + 'Panduan sekali pasang (±5 menit)</h3></div><ol class="og-steps">' +
+      '<li>Di GitHub buat repository baru, mis. <b>emaskotabali-link</b> → <b>Public</b> → centang <b>Add a README file</b> → Create.</li>' +
+      '<li>Repo itu → <b>Settings → Pages</b> → Source: <b>Deploy from a branch</b> → <b>main / (root)</b> → Save.</li>' +
+      '<li>Buka <b>github.com/settings/personal-access-tokens/new</b> (Fine-grained) → Repository access: <b>Only select repositories</b> → pilih repo tadi → Permissions: <b>Contents: Read and write</b> → Generate → salin token.</li>' +
+      '<li>Isi form di atas: repo <code>pemilik/emaskotabali-link</code> + token → aktifkan → Simpan → <b>Sinkronkan sekarang</b>.</li>' +
+      '<li>Tunggu ±1 menit, lalu bagikan produk dari situs: link otomatis memakai halaman berpratinjau.</li></ol>' +
+      '<p class="muted small">Kenapa repo terpisah? Supaya tidak bentrok dengan <i>git push</i> aplikasi Anda dan tidak menyentuh berkas berlisensi. Link beranda aplikasi (domain utama) memakai gambar <code>assets/og-cover.jpg</code> & judul di <code>index.html</code>.</p></div>';
+    const f = box.querySelector('[data-f]');
+    f.onsubmit = async e => { e.preventDefault(); const v = read(f, [{ k: 'aktif', type: 'switch', yaTidak: 1 }, { k: 'repo' }, { k: 'token' }, { k: 'branch' }, { k: 'base' }, { k: 'judul' }, { k: 'deskripsi' }, { k: 'cover' }]);
+      const rr = await call('og.simpan', v, f.querySelector('[data-go]'), { silent: 1 }); if (rr.success) { A.toast('Disimpan'); if (A.refreshBoot) A.refreshBoot(); VIEWS.og(m); } };
+    bindUploads(f);
+    const sb = box.querySelector('[data-sync]'); if (sb) sb.onclick = async () => { const rr = await call('og.sinkron', {}, sb); if (rr.success) VIEWS.og(m); };
+  };
   /* ======================= TOKO EMAS: SEWA ======================= */
   let sewaF = '';
   const SEWA_ST = ['Menunggu', 'Disetujui', 'Berjalan', 'Selesai', 'Batal'];

@@ -317,6 +317,12 @@
     if (cartOn()) cartUi();
   }
   /* ======================= BAGIKAN: link + QR Code (unduh & pindai) ======================= */
+  /* link bagikan berpratinjau (gambar+judul+harga di WhatsApp) bila "Link Pratinjau" aktif di dasbor; cadangan: link aplikasi biasa */
+  A.linkBagikan = function (jenis, id, cadangan) {
+    const b = String(S().og_link || '');
+    if (/^https:\/\//.test(b)) return b + (jenis ? jenis + '/' + String(id || '').replace(/[^A-Za-z0-9_-]/g, '') + '/' : '');
+    return cadangan || location.href.split('#')[0];
+  };
   A.shareSheet = function (url, judul, opt) {
     opt = opt || {};
     url = url || location.href.split('#')[0];
@@ -560,7 +566,7 @@
           '<div class="row mt12"><button class="btn btn-ghost grow" data-x>' + I('restaurant_menu') + 'Pilih lagi</button><a class="btn btn-amber grow" href="#/keranjang" data-go>' + I('shopping_bag') + 'Lihat pesanan (' + Cart.count() + ')</a></div></div>', { center: true, title: 'Ditambahkan' });
         o.querySelector('[data-go]').onclick = () => o.close(); o.querySelector('[data-x]').addEventListener('click', () => { A._fromDetail = true; setTimeout(() => A.go('katalog'), 0); });
       };
-      el.querySelector('[data-share]').onclick = () => A.shareSheet(location.href.split('#')[0] + '#/produk/' + encodeURIComponent(p.id), p.nama + ' — ' + rp(p.harga), { foto: (p.foto || [])[0], teks: '*' + p.nama + '*\n' + rp(p.harga) + (p.harga_auto ? ' (mengikuti harga emas hari ini)' : '') + (p.deskripsi ? '\n' + String(p.deskripsi).slice(0, 140) + (String(p.deskripsi).length > 140 ? '…' : '') : '') + '\n' + (S().nama_toko || '') });
+      el.querySelector('[data-share]').onclick = () => A.shareSheet(A.linkBagikan('produk', p.id, location.href.split('#')[0] + '#/produk/' + encodeURIComponent(p.id)), p.nama + ' — ' + rp(p.harga), { foto: (p.foto || [])[0], teks: '*' + p.nama + '*\n' + rp(p.harga) + (p.harga_auto ? ' (mengikuti harga emas hari ini)' : '') + (p.deskripsi ? '\n' + String(p.deskripsi).slice(0, 140) + (String(p.deskripsi).length > 140 ? '…' : '') : '') + '\n' + (S().nama_toko || '') });
       el.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { pilihWarna = b.dataset.w; el.querySelectorAll('[data-w]').forEach(x => x.classList.toggle('on', x === b)); el.querySelector('[data-wl]').textContent = pilihWarna; });
       const gal = el.querySelector('[data-gal]'), cnt = el.querySelector('[data-cnt]');
       gal.addEventListener('scroll', A.debounce(() => { const i = Math.round(gal.scrollLeft / gal.clientWidth); if (cnt) cnt.textContent = (i + 1) + ' / ' + foto.length; el.querySelectorAll('[data-th]').forEach(t => t.classList.toggle('on', +t.dataset.th === i)); }, 50), { passive: true });

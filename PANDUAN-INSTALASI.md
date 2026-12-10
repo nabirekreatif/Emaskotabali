@@ -439,6 +439,22 @@ Catatan Blogger:
 2. Memakai spreadsheet lama: tempel kelima berkas `.gs`, jalankan `setupAplikasi()` (menambah sheet Kadar, HargaLog, Member, Sewa, LelangKlaim & kolom produk baru) lalu **`gantiKeDataEmas()`**.
 3. Deploy **Versi baru**, unggah isi ZIP ke GitHub (tetap pakai `js/config.js` lama yang berisi URL), push. Blogger: pasang `tema-tokoemas.xml`.
 
+**Toko Emas v8** (Link pratinjau ala Shopee, kartu stempel depan/belakang, ketentuan & kalkulator buyback nota):
+1. **Backend** — tambahkan berkas baru **`Bagikan.gs`**. Tempel ulang **`Kode.gs`, `Stempel.gs`, `Jadwal.gs`, `Notifikasi.gs`**. Jalankan **`setupAplikasi()`** (menambah kolom *transaksi* di sheet Stempel), lalu **Deploy → Versi baru**.
+2. **Frontend** — unggah isi ZIP v8 ke GitHub. Gambar & judul saat **domain utama** dibagikan ada di `index.html` (baris `og:...`) dan `assets/og-cover.jpg` — sudah diarahkan ke `nabirekreatif.github.io/Emaskotabali/`. Tag ini **boleh diedit** (tidak disegel). Blogger: pasang `tema-emas-kota-bali-v19.xml`.
+3. **Link Pratinjau (Open Graph dinamis)** — Dasbor → **Link Pratinjau**, ikuti panduan 5 langkah di halaman itu:
+   - Buat repo GitHub **baru & terpisah**, mis. `emaskotabali-link` (Public + *Add a README file*), aktifkan **Pages** (main / root).
+   - Buat **token fine-grained** khusus repo itu dengan izin **Contents: Read and write**, tempel di dasbor → aktifkan → **Sinkronkan sekarang**.
+   - Hasilnya: setiap produk (`…/produk/ID/`), foto galeri (`…/galeri/ID/`) dan halaman (`…/jual-emas/`, `…/katalog/` dst.) punya **gambar, judul, harga & deskripsi sendiri** saat dibagikan ke WhatsApp/Facebook/Telegram/X. Pengunjung otomatis diarahkan ke aplikasi.
+   - Tombol **Bagikan** di produk/galeri dan pesan **Jadwal Share WA** otomatis memakai link ini (pratinjau gambar muncul walau paket Fonnte tidak mendukung lampiran).
+   - Perubahan produk/galeri ikut diperbarui otomatis ±10 menit (butuh `pasangTrigger`). WhatsApp menyimpan pratinjau lama beberapa jam; cek pratinjau baru di Facebook Sharing Debugger (tombol tersedia di dasbor).
+   - Repo terpisah supaya tidak bentrok dengan `git push` aplikasi Anda dan tidak menyentuh berkas berlisensi.
+4. **Kartu stempel baru** — kartu bergaya kartu bank dengan **sisi depan** (logo, nama toko, QR + kode pendek mis. `LRVA-KUSA`, nama pemegang) dan **sisi belakang** (lingkaran stempel + hadiah), tombol *Balik kartu*. Stempel baru tampil dengan animasi cap, getar & bunyi; hadiah terbuka memunculkan konfeti.
+   - Dasbor → Kartu Stempel → **Pengaturan & QR Toko → Desain kartu**: pilih model **Metal / Glossy / Flat / Gambar kustom**, 7 warna siap pakai, warna hex, gambar latar depan/belakang — dengan pratinjau langsung.
+   - **Jenis transaksi** (Belanja perhiasan, Cuci emas, Beli kotak perhiasan, …) dipilih kasir tiap memberi stempel dan tampil di riwayat pelanggan. Daftar jenis bisa diubah.
+   - Kasir bisa mengetik **kode pendek** di kartu pelanggan bila kamera bermasalah.
+5. **Jual Emas** — di bawah tabel harga buyback kini ada **Ketentuan Buyback** (3 poin jelas) dan tab **Punya Nota**: masukkan harga di nota, kadar, berat & kondisi → simulasi potongan 8%/10% dibandingkan harga acuan hari ini; sistem menampilkan nilai yang lebih menguntungkan pelanggan (barang rusak/patah = harga acuan). Persentase & teks ketentuan diatur di Dasbor → **Beranda Desktop & Info → Ketentuan & kalkulator buyback nota**.
+
 **Toko Emas v7** (Beranda desktop, halaman info, Kartu Stempel Digital, Jadwal Share WA, ukur cincin di HP, chat lebih lengkap, favorit):
 1. **Backend** — tambahkan **2 berkas baru** di Apps Script: **`Stempel.gs`** dan **`Jadwal.gs`** (File → + → Script, beri nama persis `Stempel` dan `Jadwal`, tempel isinya). Tempel ulang **`Kode.gs`, `Emas.gs`, `Notifikasi.gs`, `Chat.gs`**. `CRM.gs` & `Migrasi.gs` **tidak berubah** — biarkan yang lama.
 2. Jalankan **`setupAplikasi()`** sekali → menambah sheet **Stempel, JadwalWA, TemplateWA, GrupWA** dan kolom **Lampiran** di AntrianNotif. Data lama tidak disentuh.
