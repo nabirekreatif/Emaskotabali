@@ -389,6 +389,8 @@
     }
     if (!r || !r.success) { if (splash) App.splash.step(30); r = await App.getPublic(); }
     if (r && r.success) { terima(r, c); if (splash) App.splash.selesai(); }
+    // data dari cache CDN (Vercel) → segarkan diam-diam dari Apps Script sesudah tampil
+    if (r && r.__cdn) setTimeout(() => App.getPublic().then(x => { if (x && x.success) terima(x, Store.get('pub', null)); }).catch(() => 0), 2500);
     else if (!App.pub && c) { setPub(c.data, true); if (splash) App.splash.selesai(1500); A_toast('Gagal terhubung — menampilkan data tersimpan.'); }  // server gagal → data terakhir
     else if (!App.pub) {
       App.pubError = r && r.message || 'Gagal memuat data';

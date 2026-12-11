@@ -884,8 +884,10 @@
       '<div class="f mt12" data-man><div class="f2"><div class="fld"><label>Emas murni 24K per gram (Rp)</label><input name="spot_emas_manual" inputmode="numeric" value="' + rib(cfg.spot_emas_manual) + '"' + (sa ? '' : ' disabled') + '></div><div class="fld"><label>Perak murni per gram (Rp)</label><input name="spot_perak_manual" inputmode="numeric" value="' + rib(cfg.spot_perak_manual) + '"' + (sa ? '' : ' disabled') + '></div></div>' +
       '<div class="hint">Harga jual & buyback setiap kadar dihitung dari harga murni ini (kemurnian × harga murni ± persen). Bisa juga diisi manual per kadar di tabel bawah.</div></div>' +
       (sa ? '<div class="f mt12" data-api><div class="fld"><label>API key GoldAPI.io</label><input name="key" type="password" autocomplete="off" placeholder="' + esc(cfg.adaKey ? 'Tersimpan: ' + cfg.key + ' (kosongkan bila tidak diganti)' : 'Tempel API key dari goldapi.io') + '"><div class="hint">Disimpan aman di server (Script Properties), tidak pernah tampil utuh di browser.' + (cfg.adaKey ? ' <a href="#" data-delkey style="color:var(--danger);font-weight:600">Hapus key</a>' : '') + '</div></div>' +
-        '<div class="f2"><div class="fld"><label>Ambil harga otomatis setiap</label><select name="interval">' + [1, 2, 3, 6, 12, 24].map(x => '<option value="' + x + '"' + (String(x) === String(cfg.interval) ? ' selected' : '') + '>' + x + ' jam</option>').join('') + '</select></div><div class="fld"><label>&nbsp;</label><button type="button" class="btn btn-ghost" data-ambil>' + I('sync') + 'Ambil harga sekarang</button></div></div>' +
-        '<div class="note amber">' + I('info') + '<div>Paket gratis GoldAPI dibatasi jumlah permintaan per bulan (±100). Interval 6–12 jam paling aman. Harga dari API = harga pasar dunia; atur selisih toko lewat kolom <b>Markup jual</b> & <b>Potongan buyback</b>.</div></div></div>' : '') +
+        '<div class="f2"><div class="fld"><label>Perbarui harga otomatis</label><select name="interval"><option value="jadwal"' + (cfg.jam_update ? ' selected' : '') + '>Pada jam tertentu (tetap 24 jam)</option>' + [1, 2, 3, 6, 12, 24].map(x => '<option value="' + x + '"' + (!cfg.jam_update && String(x) === String(cfg.interval) ? ' selected' : '') + '>Setiap ' + x + ' jam</option>').join('') + '</select></div>' +
+        '<div class="fld" data-jamfld' + (cfg.jam_update ? '' : ' hidden') + '><label>Jam update (WITA)</label><input name="jam_update" placeholder="09:00" value="' + esc(cfg.jam_update || '09:00') + '"><div class="hint">Harga diambil pada jam ini lalu <b>tidak berubah sampai besok</b> di jam yang sama. Bisa lebih dari satu: 09:00, 15:00</div></div></div>' +
+        '<button type="button" class="btn btn-ghost btn-block" data-ambil>' + I('sync') + 'Ambil harga sekarang</button>' +
+        '<div class="note amber">' + I('info') + '<div>Paket gratis GoldAPI dibatasi jumlah permintaan per bulan (±100). Sekali sehari (mis. jam 09:00) atau tiap 6–12 jam paling aman. Harga dari API = harga pasar dunia; atur selisih toko lewat kolom <b>Markup jual</b> & <b>Potongan buyback</b>.</div></div></div>' : '') +
       '</div>' +
       '<div class="panel"><div class="panel-h"><h3>Harga per kadar</h3>' + (sa ? '<button class="btn btn-ghost btn-sm" data-addk>' + I('add') + 'Kadar</button>' : '') + '</div><div class="kd-list" data-kd></div></div>' +
       '<div class="panel"><div class="panel-h"><h3>Riwayat harga emas murni</h3></div>' + sparkHarga(cfg.log) + '</div>' +
@@ -921,14 +923,15 @@
     if (q('[data-addk]')) q('[data-addk]').onclick = () => { kadar.push({ kode: 'BARU', nama: 'Kadar baru', logam: 'emas', kemurnian: .75, markup_jual: 5, potong_buyback: 10, mode: 'auto', tampil: true }); drawKd(); box.lastElementChild.scrollIntoView({ block: 'center' }); };
     const after = async r => { if (!r.success) return; Store.set('a:emas', r.data); await loadBoot(true); refreshPublic(); if (view === 'emas') drawEmas(m, r.data); };
     if (q('[data-delkey]')) q('[data-delkey]').onclick = async e => { e.preventDefault(); if (!await A.confirm('Hapus API key GoldAPI? Harga kembali manual.', 'Hapus', true)) return; after(await call('emas.save', { key: '__HAPUS__', sumber: 'manual' })); };
+    if (q('[name="interval"]')) q('[name="interval"]').onchange = ev => { q('[data-jamfld]').hidden = ev.target.value !== 'jadwal'; };
     if (q('[data-ambil]')) q('[data-ambil]').onclick = async e => {
       const k = q('[name="key"]').value.trim();
-      if (k) { const r0 = await call('emas.save', { key: k, sumber: 'goldapi', interval: q('[name="interval"]').value }, e.currentTarget, { silent: 1 }); if (!r0.success) return; }
+      if (k) { const r0 = await call('emas.save', { key: k, sumber: 'goldapi', interval: q('[name="interval"]').value, jam_update: q('[name="jam_update"]').value }, e.currentTarget, { silent: 1 }); if (!r0.success) return; }
       const r = await call('emas.ambil', {}, e.currentTarget, { label: 'Mengambil…' }); if (r.success) A.toast('Harga terbaru: ' + rp(r.data.harga.spot_emas) + '/gr'); after(r);
     };
     if (q('[data-save]')) q('[data-save]').onclick = async e => {
       const d = { sumber, kadar, spot_emas_manual: num(q('[name="spot_emas_manual"]').value), spot_perak_manual: num(q('[name="spot_perak_manual"]').value) };
-      if (q('[name="interval"]')) d.interval = q('[name="interval"]').value;
+      if (q('[name="interval"]')) { d.interval = q('[name="interval"]').value; d.jam_update = q('[name="jam_update"]').value; }
       const k = q('[name="key"]') && q('[name="key"]').value.trim(); if (k) d.key = k;
       const r = await call('emas.save', d, e.currentTarget); if (r.success) A.toast('Harga emas disimpan — katalog ikut diperbarui'); after(r);
     };

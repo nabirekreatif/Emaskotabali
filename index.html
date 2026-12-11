@@ -69,7 +69,10 @@ if(seg){d.classList.add('warm');if(b.css){var s=document.createElement('style');
 if(b.nh)d.classList.add('no-header');if(b.nb)d.classList.add('no-bnav');
 if(b.hero){var l=document.createElement('link');l.rel='preload';l.as='image';l.href=b.hero;l.setAttribute('fetchpriority','high');document.head.appendChild(l)}}}catch(e){}}
 if(!seg)d.classList.add('boot');
-try{window.__accPub=fetch(U+(U.indexOf('?')>-1?'&':'?')+'action=public',{cache:'no-store',redirect:'follow'}).then(function(r){return r.text()}).then(JSON.parse).catch(function(){return null})}catch(e){}})();</script>
+var G=function(){return fetch(U+(U.indexOf('?')>-1?'&':'?')+'action=public',{cache:'no-store',redirect:'follow'}).then(function(r){return r.text()}).then(JSON.parse).catch(function(){return null})};
+/* hosting Vercel: data publik dari cache CDN (/api/data) → tampil jauh lebih cepat; selain itu langsung ke Apps Script */
+var px=C.CDN_DATA!==false&&!/\.github\.io$/i.test(location.hostname)&&!/^(localhost|127\.)/.test(location.hostname)&&localStorage.getItem(L+'nocdn')!=='1'&&location.protocol==='https:';
+try{window.__accPub=px?fetch('/api/data',{redirect:'follow'}).then(function(r){if(r.status===404||(r.ok&&(r.headers.get('content-type')||'').indexOf('json')<0)){try{localStorage.setItem(L+'nocdn','1')}catch(e){}}if(!r.ok||(r.headers.get('content-type')||'').indexOf('json')<0)throw 0;return r.json()}).then(function(j){if(!j||!j.success)throw 0;j.__cdn=1;return j}).catch(function(){return G()}):G()}catch(e){}})();</script>
   <script src="js/core.js" defer></script>
   <script src="js/qr.js" defer></script>
   <script src="js/public.js" defer></script>

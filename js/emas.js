@@ -403,7 +403,6 @@
   function formAkun(el, tab) {
     el.innerHTML = '<div class="col emas-pg">' + goBack('#/') + '<div class="member-hero"><span class="mh-ic">' + I('account_circle') + '</span><h1>' + esc(T('member_judul')) + '</h1><p>' + esc(T('member_sub')) + '</p>' +
       '<div class="mh-perks">' + (stpOn() ? '<span>' + I('loyalty') + 'Kartu stempel & hadiah</span>' : '') + '<span>' + I('gavel') + 'Lelang & Flash Sale</span><span>' + I('event_available') + 'Sewa perhiasan</span><span>' + I('confirmation_number') + 'Kode & riwayat</span></div></div>' +
-      (stpOn() ? '<a class="mh-stp" href="#/stempel">' + I('loyalty', 'fill') + '<span><b>Satu akun untuk semua</b><small>Kartu stempel digital otomatis aktif setelah daftar — tanpa kartu fisik. Tunjukkan QR-nya ke kasir setiap belanja.</small></span>' + I('chevron_right') + '</a>' : '') +
       '<div class="ul-tabs mt16"><button data-t="masuk"' + (tab === 'masuk' ? ' class="on"' : '') + '>Masuk</button><button data-t="daftar"' + (tab === 'daftar' ? ' class="on"' : '') + '>Daftar</button></div><div class="card pad mt12" data-f></div></div>';
     const box = el.querySelector('[data-f]');
     const draw = t => {

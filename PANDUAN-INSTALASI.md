@@ -439,6 +439,11 @@ Catatan Blogger:
 2. Memakai spreadsheet lama: tempel kelima berkas `.gs`, jalankan `setupAplikasi()` (menambah sheet Kadar, HargaLog, Member, Sewa, LelangKlaim & kolom produk baru) lalu **`gantiKeDataEmas()`**.
 3. Deploy **Versi baru**, unggah isi ZIP ke GitHub (tetap pakai `js/config.js` lama yang berisi URL), push. Blogger: pasang `tema-tokoemas.xml`.
 
+**Toko Emas v9.2** (jadwal harga emas, halaman akun rapi, lebih ringan):
+1. Tempel ulang **`Emas.gs`** → **Deploy → Kelola deployment → Edit → Versi baru**. Unggah isi ZIP v9.2 ke GitHub (Vercel ikut terbarui otomatis).
+2. **Harga emas pada jam tertentu** — Dasbor → Harga Emas → *Perbarui harga otomatis* → pilih **Pada jam tertentu (tetap 24 jam)** → isi jam, mis. `09:00` (boleh beberapa: `09:00, 15:00`). Harga diambil sekali pada jam itu lalu tidak berubah sampai jadwal berikutnya. Jam mengikuti zona toko (`TZ` di Kode.gs, bawaan WITA). Butuh pemicu latar (`pasangTrigger`).
+3. **Lebih ringan** — di Vercel, data katalog & harga kini diambil dari cache CDN (`/api/data`) sehingga pengunjung pertama tidak menunggu Apps Script; data disegarkan otomatis tiap ±1 menit. Pergeseran tata letak saat memuat (CLS) dihilangkan dan CSS diperkecil. Untuk mematikan cache CDN tambahkan `CDN_DATA: false` di `js/config.js`.
+
 **Toko Emas v9** (Link tanpa tanda #, akun member ↔ kartu stempel, pop-up promo baru):
 1. **Backend** — tempel ulang **`Kode.gs`** dan **`Jadwal.gs`** → **Deploy → Kelola deployment → Edit → Versi baru** (bukan deployment baru).
 2. **Frontend** — unggah isi ZIP v9 ke GitHub (ada berkas baru: `404.html`, `vercel.json`, folder `api/`). Blogger: pasang `tema-emas-kota-bali-v20.xml`.
