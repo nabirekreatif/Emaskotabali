@@ -13,7 +13,7 @@
   const LS = 'emas:v1:';
   /* bersihkan cache aplikasi lain/versi lama di domain yang sama (mis. Acc Cell / Bio Link kuliner) agar logo & data tidak tertukar */
   try { Object.keys(localStorage).forEach(k => { if (/^(acc|biolink|kuliner):v\d+:/.test(k)) localStorage.removeItem(k); }); } catch (e) { }
-  const App = window.App = { mode: window.ACC_MODE === 'admin' ? 'admin' : 'public', base: window.ACC_BASE != null ? String(window.ACC_BASE) : (window.ACC_MODE === 'admin' ? '../' : ''), cfg: CFG, gas: GAS_URL, demo: !GAS_URL, pub: null, admin: null, pages: {}, cur: '', dirty: {} };
+  const App = window.App = { mode: window.ACC_MODE === 'admin' ? 'admin' : 'public', base: window.ACC_BASE != null ? String(window.ACC_BASE) : (window.ACC_MODE === 'admin' ? '../' : (location.protocol === 'file:' ? '' : location.origin + BASE_PATH)), cfg: CFG, gas: GAS_URL, demo: !GAS_URL, pub: null, admin: null, pages: {}, cur: '', dirty: {} };
 
   /* ---------------- util ---------------- */
   const $ = (s, r) => (r || document).querySelector(s);
