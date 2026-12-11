@@ -54,6 +54,29 @@
     return { key: 'infolinks', after: '.foot', html: '<nav class="inf-links"><a href="#/tentang">Tentang Kami</a><a href="#/syarat">Syarat & Ketentuan</a><a href="#/privasi">Kebijakan Privasi</a></nav>' };
   });
 
+  /* ======================= POP-UP PROMO (HTML bersama: situs & pratinjau dasbor) ======================= */
+  A.hitungMundur = function hitungMundur(selesai) {
+    const ms = new Date(selesai).getTime() - Date.now(); if (!(ms > 0) || ms > 30 * 864e5) return '';
+    const h = Math.floor(ms / 864e5), j = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
+    return 'Berakhir dalam ' + (h ? h + ' hari ' : '') + (h < 3 ? j + ' jam ' : '') + (h ? '' : m + ' menit');
+  };
+  /** HTML isi pop-up — dipakai juga pratinjau di dasbor. */
+  A.popupHtml = function (s, opt) {
+    opt = opt || {};
+    const gaya = s.popup_gaya || 'kartu', gb = s.popup_gambar || (((A.pub || A.admin || {}).banners || [])[0] || {}).gambar_url;
+    const tujuan = opt.tujuan || ((t, d) => { t = String(t || d || ''); return t === 'none' ? '' : t === 'wa' ? 'https://wa.me/' : /^https?:/.test(t) ? t : '#/' + t.replace(/^#?\/?/, ''); });
+    const t1 = tujuan(s.popup_tombol_tujuan, 'katalog'), t2 = s.popup_tombol2_teks ? tujuan(s.popup_tombol2_tujuan, 'none') : '';
+    const ext = u => /^https?:/.test(u) ? ' target="_blank" rel="noopener"' : '';
+    const mundur = s.popup_selesai && String(s.popup_hitung).toUpperCase() !== 'TIDAK' ? A.hitungMundur(s.popup_selesai) : '';
+    const img2 = gb ? '<img class="pp-img" src="' + esc(opt.imgFn ? opt.imgFn(gb) : img(gb, 900)) + '" alt="">' : '';
+    const teks = '<div class="pp-body">' + (s.popup_label ? '<span class="pp-label">' + esc(s.popup_label) + '</span>' : '') +
+      (gaya === 'poster' ? '' : '<h3>' + esc(s.popup_judul || 'Promo') + '</h3>' + (s.popup_teks ? '<p>' + esc(s.popup_teks).replace(/\n/g, '<br>') + '</p>' : '')) +
+      (mundur ? '<div class="pp-cd">' + I('timer') + '<span data-cd>' + esc(mundur) + '</span></div>' : '') +
+      '<div class="pp-btns">' + (s.popup_tombol_teks !== '-' && t1 ? '<a class="btn btn-amber btn-block" data-go="1" href="' + esc(t1) + '"' + ext(t1) + '>' + esc(s.popup_tombol_teks || 'Lihat sekarang') + I('arrow_forward') + '</a>' : '') +
+      (t2 ? '<a class="btn btn-ghost btn-block" data-go="2" href="' + esc(t2) + '"' + ext(t2) + '>' + esc(s.popup_tombol2_teks) + '</a>' : '') +
+      '<button type="button" class="pp-later" data-x>' + esc(s.popup_tutup_teks || 'Nanti saja') + '</button></div></div>';
+    return '<div class="pp pp-' + esc(gaya) + '">' + (gaya === 'poster' ? '<a class="pp-poster" data-go="1" href="' + esc(t1 || '#/') + '"' + ext(t1) + '>' + img2 + '</a>' : img2) + teks + '</div>';
+  };
   /* ======================= BERANDA DESKTOP ======================= */
   const desk = () => String(T('desktop_landing')).toUpperCase() === 'YA' && matchMedia('(min-width: 1024px)').matches;
   A.isDesktopLanding = desk;
@@ -71,7 +94,7 @@
     def._dl = 1; return true;
   }
   if (!pasang()) document.addEventListener('DOMContentLoaded', pasang);
-  window.addEventListener('hashchange', () => { if (!/^#\/?$/.test(location.hash)) document.body.classList.remove('dl-on'); });
+  A.on('route', n => { if (n !== 'bio') document.body.classList.remove('dl-on'); });
 
   function landing(el) {
     const s = S(), P = (A.pub.products || []).filter(p => p.tipe !== 'sewa'), E = (A.pub.emas || {}).kadar || [], B = A.pub.banners || [];

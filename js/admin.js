@@ -1923,19 +1923,55 @@
   };
 
   /* ======================= POP-UP ======================= */
-  const POP_SPEC = [{ k: 'popup_aktif', t: 'Pop-up promo AKTIF', type: 'switch', yaTidak: 1, hint: 'Muncul saat pengunjung membuka link bio.' }, { k: 'popup_gambar', t: 'Gambar pop-up (kosong = slide pertama)', type: 'image', folder: 'Popup' },
-    { k: 'popup_judul', t: 'Judul' }, { k: 'popup_teks', t: 'Teks', type: 'textarea', rows: 2 }, { k: 'popup_tombol_teks', t: 'Teks tombol', half: 1 },
-    { k: 'popup_tombol_tujuan', t: 'Tujuan tombol', type: 'select', opts: TUJUAN, half: 1 }, { k: 'popup_frekuensi', t: 'Tampilkan', type: 'select', opts: [['sekali_per_sesi', 'Sekali per kunjungan'], ['setiap_buka', 'Setiap halaman dibuka']] }];
+  const POP_HAL = [['katalog', 'Katalog'], ['harga-emas', 'Harga Emas'], ['jual-emas', 'Jual Emas'], ['galeri', 'Galeri'], ['flash-sale', 'Flash Sale'], ['lelang', 'Lelang Live'], ['stempel', 'Kartu Stempel'], ['ukur-cincin', 'Ukur Cincin'],
+    ['akun', 'Akun Member'], ['layanan', 'Layanan'], ['lokasi', 'Lokasi Toko'], ['bayar', 'Rekening & QRIS'], ['tentang', 'Tentang Kami'], ['wa', 'Chat WhatsApp admin'], ['url', 'Link lain (URL)…'], ['none', 'Tanpa tombol']];
+  const POP_SPEC = [{ k: 'popup_aktif', t: 'Pop-up promo AKTIF', type: 'switch', yaTidak: 1 }, { k: 'popup_gambar', t: 'Gambar', type: 'image', folder: 'Popup', hint: 'Persegi / 4:3 untuk gaya Kartu, potret 4:5 untuk gaya Poster' },
+    { k: 'popup_label', t: 'Label kecil', ph: 'PROMO • TERBATAS', half: 1 }, { k: 'popup_judul', t: 'Judul', half: 1 }, { k: 'popup_teks', t: 'Teks', type: 'textarea', rows: 3 },
+    { k: 'popup_tombol_teks', t: 'Teks tombol utama', half: 1, ph: 'Lihat sekarang' }, { k: 'popup_tombol_tujuan', t: 'Tujuan tombol utama' },
+    { k: 'popup_tombol2_teks', t: 'Teks tombol kedua (opsional)', half: 1, ph: 'Chat admin' }, { k: 'popup_tombol2_tujuan', t: 'Tujuan tombol kedua' },
+    { k: 'popup_tutup_teks', t: 'Teks tombol tutup', half: 1, ph: 'Nanti saja' }, { k: 'popup_gaya', t: 'Gaya tampilan', half: 1 },
+    { k: 'popup_frekuensi', t: 'Seberapa sering muncul', type: 'select', half: 1, opts: [['setiap_buka', 'Setiap halaman dibuka'], ['sekali_per_sesi', 'Sekali per kunjungan'], ['sekali_sehari', '1 kali sehari'], ['setiap_3_hari', 'Sekali tiap 3 hari'], ['seminggu', 'Sekali seminggu'], ['sekali_saja', 'Hanya sekali (sampai isi diubah)']] },
+    { k: 'popup_tunda', t: 'Muncul setelah', type: 'select', half: 1, opts: [['0.7', 'Langsung (±1 detik)'], ['3', '3 detik'], ['5', '5 detik'], ['10', '10 detik'], ['20', '20 detik']] },
+    { k: 'popup_halaman', t: 'Tampil di halaman', type: 'select', half: 1, opts: [['bio', 'Beranda saja'], ['semua', 'Semua halaman'], ['katalog', 'Katalog'], ['harga-emas', 'Harga Emas'], ['jual-emas', 'Jual Emas'], ['bio,katalog', 'Beranda + Katalog']] },
+    { k: 'popup_perangkat', t: 'Perangkat', type: 'select', half: 1, opts: [['semua', 'HP & desktop'], ['hp', 'HP saja'], ['desktop', 'Desktop saja']] },
+    { k: 'popup_mulai', t: 'Mulai tampil (opsional)', type: 'datetime-local', half: 1 }, { k: 'popup_selesai', t: 'Berakhir (opsional)', type: 'datetime-local', half: 1 },
+    { k: 'popup_hitung', t: 'Tampilkan hitung mundur bila ada tanggal berakhir', type: 'switch', yaTidak: 1 }];
+  const GAYA = [['kartu', 'Kartu', 'Gambar di atas, teks & tombol di bawah'], ['poster', 'Poster', 'Gambar penuh bisa diklik + tombol'], ['samping', 'Samping', 'Gambar kiri, teks kanan (desktop)'], ['bawah', 'Bar bawah', 'Muncul dari bawah layar, ringkas']];
   VIEWS.popup = function (m) {
-    const s = B().settings || {};
-    m.innerHTML = head('Pop-up Promo') + '<div class="two"><form class="panel f" data-f>' + form(POP_SPEC, s) + '<button class="btn btn-ink" data-save>' + I('save') + 'Simpan Pop-up</button></form>' +
-      '<div class="panel"><h3 style="font:700 15px var(--f-head);margin-bottom:10px">Pratinjau</h3><div class="pop-prev" data-poppv></div><p class="muted small mt8">Mengaktifkan pop-up mengirim notifikasi WA ke admin cabang (bila modul notifikasi aktif).</p></div></div>';
+    const s = Object.assign({ popup_gaya: 'kartu', popup_frekuensi: 'sekali_per_sesi', popup_tunda: '0.7', popup_halaman: 'bio', popup_perangkat: 'semua', popup_hitung: 'YA', popup_tutup_teks: 'Nanti saja' }, B().settings || {});
+    const tj = k => { const v = String(s[k] || ''); return /^https?:|^wa\.me/i.test(v) ? 'url' : (v.replace(/^#\/?/, '') || (k === 'popup_tombol_tujuan' ? 'katalog' : 'none')); };
+    const selT = (k, v) => '<select class="inp" name="' + k + '__sel">' + POP_HAL.map(x => '<option value="' + x[0] + '"' + (x[0] === v ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select><input class="inp mt8" name="' + k + '__url" placeholder="https://… atau wa.me/62…" value="' + esc(/^https?:|^wa\.me/i.test(String(s[k] || '')) ? s[k] : '') + '"' + (v === 'url' ? '' : ' hidden') + '>';
+    m.innerHTML = head('Pop-up Promo') + '<div class="kpis" data-pst></div><div class="two"><form class="panel f" data-f>' + form(POP_SPEC, s) + '<button class="btn btn-ink btn-block" data-save>' + I('save') + 'Simpan Pop-up</button>' +
+      '<p class="muted small mt8">Mengubah judul/gambar/teks membuat pop-up dianggap baru, jadi muncul lagi untuk semua pengunjung. Tombol "Tampilkan ulang" juga bisa dipakai tanpa mengubah isi.</p></form>' +
+      '<div class="panel pop-side"><div class="panel-h"><h3>' + I('visibility') + 'Pratinjau</h3><div class="row" style="gap:6px"><button type="button" class="chip on" data-pvm="hp">HP</button><button type="button" class="chip" data-pvm="pc">Desktop</button></div></div><div class="pop-stage" data-poppv></div>' +
+      '<button type="button" class="btn btn-soft btn-block mt12" data-reset>' + I('restart_alt') + 'Tampilkan ulang ke semua pengunjung</button><a class="btn btn-ghost btn-block mt8" href="../" target="_blank" rel="noopener">' + I('open_in_new') + 'Coba di situs</a></div></div>';
     const f = m.querySelector('[data-f]'), pv = m.querySelector('[data-poppv]'); bindUploads(f);
-    const draw = () => { const d = read(f, POP_SPEC), g = d.popup_gambar || ((B().banners || [])[0] || {}).gambar_url; pv.innerHTML = '<div class="pop-phone"><div class="pop-card">' + (d.popup_aktif === 'YA' ? '<span class="chip chip-ok pop-st">Aktif</span>' : '<span class="chip chip-no pop-st">Nonaktif — tidak tampil</span>') +
-      (g ? '<img class="popup-img" src="' + esc(img(g, 600)) + '" alt="">' : '<div class="popup-img"></div>') + '<h3>' + esc(d.popup_judul || 'Judul promo') + '</h3>' + (d.popup_teks ? '<p>' + esc(d.popup_teks) + '</p>' : '') +
-      '<div class="row mt12"><span class="btn btn-ghost btn-sm">Nanti saja</span><span class="btn btn-amber btn-sm grow">' + esc(d.popup_tombol_teks || 'Lihat') + '</span></div></div></div>'; };
+    // tujuan tombol: pilih halaman / WA / URL
+    ['popup_tombol_tujuan', 'popup_tombol2_tujuan'].forEach(k => { const inp = f.querySelector('[name="' + k + '"]'); if (!inp) return; inp.type = 'hidden'; inp.insertAdjacentHTML('afterend', selT(k, tj(k)));
+      const sel = f.querySelector('[name="' + k + '__sel"]'), u = f.querySelector('[name="' + k + '__url"]');
+      const sync = () => { u.hidden = sel.value !== 'url'; inp.value = sel.value === 'url' ? u.value.trim() : sel.value; };
+      sel.onchange = () => { sync(); draw(); }; u.oninput = () => { sync(); draw(); }; sync(); });
+    // pilihan gaya bergambar
+    const gi = f.querySelector('[name="popup_gaya"]'); if (gi) { gi.type = 'hidden'; gi.insertAdjacentHTML('afterend', '<div class="pop-gaya">' + GAYA.map(g => '<button type="button" data-g="' + g[0] + '"><i class="pg-' + g[0] + '"><b></b><s></s><u></u></i><span>' + g[1] + '</span></button>').join('') + '</div>');
+      const mark = () => f.querySelectorAll('[data-g]').forEach(b => b.classList.toggle('on', b.dataset.g === gi.value)); f.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { gi.value = b.dataset.g; mark(); draw(); }); mark(); }
+    let mode = 'hp';
+    m.querySelectorAll('[data-pvm]').forEach(b => b.onclick = () => { mode = b.dataset.pvm; m.querySelectorAll('[data-pvm]').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+    const draw = () => {
+      const d = Object.assign({}, s, read(f, POP_SPEC)); d.popup_tombol_tujuan = f.querySelector('[name="popup_tombol_tujuan"]').value; d.popup_tombol2_tujuan = f.querySelector('[name="popup_tombol2_tujuan"]').value;
+      const html = A.popupHtml ? A.popupHtml(d, { imgFn: u => img(u, 600) }) : '';
+      const frq = (POP_SPEC.find(x => x.k === 'popup_frekuensi').opts.find(o => o[0] === d.popup_frekuensi) || [, ''])[1];
+      pv.innerHTML = '<div class="pop-dev pop-' + mode + '"><div class="pop-screen"><div class="pp-ov-prev pp-ov-' + esc(d.popup_gaya || 'kartu') + '"><div class="sheet' + (d.popup_gaya === 'bawah' ? '' : ' center') + '"><span class="icon-btn popup-x">' + I('close') + '</span>' + html + '</div></div></div></div>' +
+        '<div class="pop-meta"><span class="chip ' + (d.popup_aktif === 'YA' ? 'chip-ok' : 'chip-no') + '">' + (d.popup_aktif === 'YA' ? 'Aktif' : 'Nonaktif') + '</span><span class="chip">' + esc(frq) + '</span>' + (d.popup_selesai ? '<span class="chip">s/d ' + esc(new Date(d.popup_selesai).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '</span>' : '') + '</div>';
+      pv.querySelectorAll('a').forEach(a => a.onclick = e => e.preventDefault());
+    };
     f.addEventListener('input', A.debounce(draw, 150)); f.addEventListener('change', draw); draw();
-    f.onsubmit = async e => { e.preventDefault(); const r = await call('saveSettings', { settings: read(f, POP_SPEC) }, f.querySelector('[data-save]')); if (r.success) { A.admin.settings = r.data.settings; setBoot(A.admin); refreshPublic(); } };
+    f.onsubmit = async e => { e.preventDefault(); const d = read(f, POP_SPEC); d.popup_tombol_tujuan = f.querySelector('[name="popup_tombol_tujuan"]').value; d.popup_tombol2_tujuan = f.querySelector('[name="popup_tombol2_tujuan"]').value;
+      if (d.popup_mulai && d.popup_selesai && d.popup_selesai <= d.popup_mulai) return A.toast('Waktu berakhir harus setelah waktu mulai', 'err');
+      if (/^url$/.test(d.popup_tombol_tujuan) || (f.querySelector('[name="popup_tombol_tujuan__sel"]').value === 'url' && !/^(https?:\/\/|wa\.me\/)/i.test(d.popup_tombol_tujuan))) return A.toast('Isi link tombol utama, diawali https://', 'err');
+      const r = await call('saveSettings', { settings: d }, f.querySelector('[data-save]')); if (r.success) { A.admin.settings = r.data.settings; Object.assign(s, d); setBoot(A.admin); refreshPublic(); } };
+    m.querySelector('[data-reset]').onclick = async e => { const r = await call('saveSettings', { settings: { popup_versi: String(Date.now()) } }, e.currentTarget); if (r.success) { A.admin.settings = r.data.settings; refreshPublic(); A.toast('Pop-up akan tampil lagi untuk semua pengunjung'); } };
+    A.api('stats', { hari: 30 }).then(r => { const box = m.querySelector('[data-pst]'); if (!r.success || !box) return; const t = r.data.total || {}, l = t.popup_lihat || 0, k = t.popup_klik || 0;
+      box.innerHTML = '<div class="kpi"><span>' + I('visibility') + 'Dilihat (30 hari)</span><b>' + l + '</b></div><div class="kpi"><span>' + I('ads_click') + 'Tombol diklik</span><b>' + k + '</b></div><div class="kpi"><span>' + I('percent') + 'Rasio klik</span><b>' + (l ? Math.round(k / l * 100) : 0) + '%</b></div>'; });
   };
 
   /* ======================= CABANG & SOSMED ======================= */

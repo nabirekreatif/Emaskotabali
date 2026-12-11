@@ -103,7 +103,7 @@
     root.querySelector('[data-cf]').onsubmit = e => { e.preventDefault(); const i = e.target.t, v = i.value.trim(); if (!v || sibuk) return; i.value = ''; kirim(v); };
     root.addEventListener('click', e => {
       const c = e.target.closest('[data-q]'); if (c) { if (c.dataset.q === '__admin') return mintaAdmin(); return kirim(c.dataset.q); }
-      if (e.target.closest('[data-cl]') && hp()) { const h = e.target.closest('[data-cl]').getAttribute('href'); e.preventDefault(); buka(false); setTimeout(() => { location.hash = h; }, 260); }
+      if (e.target.closest('[data-cl]') && hp()) { const h = e.target.closest('[data-cl]').getAttribute('href'); e.preventDefault(); buka(false); setTimeout(() => { A.go(h.replace(/^#\/?/, '')); }, 260); }
       const f = e.target.closest('[data-adm-go]'); if (f) { const fm = f.closest('form'); st.nama = fm.nm.value.trim(); st.hp = fm.hp.value.trim(); save(); fm.remove(); kirim(fm.dataset.t || 'Saya ingin bicara dengan admin.', true); }
     });
   }

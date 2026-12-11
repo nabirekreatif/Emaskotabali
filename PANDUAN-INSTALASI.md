@@ -439,6 +439,21 @@ Catatan Blogger:
 2. Memakai spreadsheet lama: tempel kelima berkas `.gs`, jalankan `setupAplikasi()` (menambah sheet Kadar, HargaLog, Member, Sewa, LelangKlaim & kolom produk baru) lalu **`gantiKeDataEmas()`**.
 3. Deploy **Versi baru**, unggah isi ZIP ke GitHub (tetap pakai `js/config.js` lama yang berisi URL), push. Blogger: pasang `tema-tokoemas.xml`.
 
+**Toko Emas v9** (Link tanpa tanda #, akun member ↔ kartu stempel, pop-up promo baru):
+1. **Backend** — tempel ulang **`Kode.gs`** dan **`Jadwal.gs`** → **Deploy → Kelola deployment → Edit → Versi baru** (bukan deployment baru).
+2. **Frontend** — unggah isi ZIP v9 ke GitHub (ada berkas baru: `404.html`, `vercel.json`, folder `api/`). Blogger: pasang `tema-emas-kota-bali-v20.xml`.
+3. **Link tanpa # (URL bersih)** — semua alamat kini rapi: `domainanda.com/produk/EMS-001`, `/katalog`, `/jual-emas`, `/galeri/custom`, `/stempel`. Link lama yang masih memakai `#/` tetap bisa dibuka dan otomatis dirapikan. Dasbor admin tetap memakai `#` (tidak dibagikan ke pelanggan). Untuk kembali ke gaya lama, tambahkan `URL_BERSIH: false` di `js/config.js`.
+   - **Vercel (disarankan untuk pratinjau otomatis):** impor repo ke Vercel (Framework: *Other*, tanpa build command). Berkas `vercel.json` + `api/og.js` membuat **setiap link produk/galeri/halaman otomatis punya foto, judul, harga & deskripsi sendiri** di WhatsApp/Facebook — tanpa repo atau token tambahan. Pasang domain sendiri di Vercel → Settings → Domains.
+   - **GitHub Pages:** link bersih berfungsi (lewat `404.html`), tetapi GitHub tidak bisa membuat pratinjau per produk — yang tampil gambar sampul toko. Untuk pratinjau per produk di GitHub, pakai menu **Link Pratinjau** (repo + token) atau pindah ke Vercel.
+   - **Blogger:** link bersih berfungsi (tema v20 mengarahkannya ke aplikasi), pratinjau = gambar & judul blog. Blogger tidak bisa membuat pratinjau per produk.
+4. **Akun Member** — keterangan diperbarui: satu akun untuk kartu stempel, Flash Sale, Lelang Live & sewa. Setelah masuk, kartu stempel ringkas (jumlah stempel, hadiah berikutnya) tampil di halaman akun dan langsung terhubung ke halaman Kartu Stempel.
+5. **Pop-up Promo** (Dasbor → Pop-up Promo):
+   - 4 gaya tampilan: **Kartu**, **Poster** (gambar penuh bisa diklik), **Samping** (desktop), **Bar bawah**; pratinjau HP & desktop.
+   - Label kecil, judul, teks, **2 tombol** dengan tujuan bebas: halaman toko mana pun, **Chat WhatsApp admin**, atau **link lain (URL)** — plus teks tombol tutup.
+   - Frekuensi: setiap dibuka, sekali per kunjungan, **1 kali sehari**, tiap 3 hari, seminggu sekali, atau hanya sekali.
+   - Jeda muncul (langsung s/d 20 detik), halaman (beranda / semua / katalog …), perangkat (HP / desktop), **jadwal mulai & berakhir** + hitung mundur otomatis.
+   - Statistik 30 hari: berapa kali dilihat, diklik & rasio klik. Tombol **Tampilkan ulang** memunculkan pop-up lagi ke semua pengunjung.
+
 **Toko Emas v8** (Link pratinjau ala Shopee, kartu stempel depan/belakang, ketentuan & kalkulator buyback nota):
 1. **Backend** — tambahkan berkas baru **`Bagikan.gs`**. Tempel ulang **`Kode.gs`, `Stempel.gs`, `Jadwal.gs`, `Notifikasi.gs`**. Jalankan **`setupAplikasi()`** (menambah kolom *transaksi* di sheet Stempel), lalu **Deploy → Versi baru**.
 2. **Frontend** — unggah isi ZIP v8 ke GitHub. Gambar & judul saat **domain utama** dibagikan ada di `index.html` (baris `og:...`) dan `assets/og-cover.jpg` — sudah diarahkan ke `nabirekreatif.github.io/Emaskotabali/`. Tag ini **boleh diedit** (tidak disegel). Blogger: pasang `tema-emas-kota-bali-v19.xml`.

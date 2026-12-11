@@ -148,7 +148,7 @@
     const pic = '<img src="' + esc(img(set[k + '_img'], 1200)) + '" alt="' + esc(set[k + '_alt'] || 'Poster') + '" loading="lazy">';
     return { key: 'poster', html: ln ? '<a class="pg-poster" href="' + esc(ln) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + pic + '</a>' : '<div class="pg-poster">' + pic + '</div>' };
   });
-  document.addEventListener('click', e => { const h = e.target.closest('.gold-card [data-href]'); if (h) { e.preventDefault(); e.stopPropagation(); location.hash = h.dataset.href; } }, true);
+  document.addEventListener('click', e => { const h = e.target.closest('.gold-card [data-href]'); if (h) { e.preventDefault(); e.stopPropagation(); A.go(String(h.dataset.href).replace(/^#?\/?/, '')); } }, true);
 
   /* ======================= TABEL & KALKULATOR ======================= */
   function tabelHarga(mode) {
@@ -402,7 +402,8 @@
   });
   function formAkun(el, tab) {
     el.innerHTML = '<div class="col emas-pg">' + goBack('#/') + '<div class="member-hero"><span class="mh-ic">' + I('account_circle') + '</span><h1>' + esc(T('member_judul')) + '</h1><p>' + esc(T('member_sub')) + '</p>' +
-      '<div class="mh-perks"><span>' + I('gavel') + 'Lelang & Flash Sale</span><span>' + I('event_available') + 'Sewa perhiasan</span><span>' + I('confirmation_number') + 'Kode & riwayat</span></div></div>' +
+      '<div class="mh-perks">' + (stpOn() ? '<span>' + I('loyalty') + 'Kartu stempel & hadiah</span>' : '') + '<span>' + I('gavel') + 'Lelang & Flash Sale</span><span>' + I('event_available') + 'Sewa perhiasan</span><span>' + I('confirmation_number') + 'Kode & riwayat</span></div></div>' +
+      (stpOn() ? '<a class="mh-stp" href="#/stempel">' + I('loyalty', 'fill') + '<span><b>Satu akun untuk semua</b><small>Kartu stempel digital otomatis aktif setelah daftar — tanpa kartu fisik. Tunjukkan QR-nya ke kasir setiap belanja.</small></span>' + I('chevron_right') + '</a>' : '') +
       '<div class="ul-tabs mt16"><button data-t="masuk"' + (tab === 'masuk' ? ' class="on"' : '') + '>Masuk</button><button data-t="daftar"' + (tab === 'daftar' ? ' class="on"' : '') + '>Daftar</button></div><div class="card pad mt12" data-f></div></div>';
     const box = el.querySelector('[data-f]');
     const draw = t => {
@@ -445,12 +446,22 @@
     const f = o.querySelector('form');
     f.onsubmit = async e => { e.preventDefault(); const r = await mapi('m.sandi', { lama: f.lama.value, baru: f.baru.value }, f.querySelector('[data-go]')); if (!r.success) return A.toast(r.message, 'err'); Mem.set({ token: r.data.token }); A.toast('Sandi diganti'); o.close(); };
   }
+  const stpOn = () => String(T('stempel_aktif')).toUpperCase() === 'YA';
+  function kartuMini() {
+    if (!stpOn()) return '';
+    const c = A.Store.get('stp_me', null), st = c && c.state, slot = (c && c.cfg && c.cfg.slot) || 10;
+    return '<a class="card pad mt12 akn-stp" href="#/stempel" data-stpmini><div class="akn-stp-h"><span class="akn-stp-ic">' + I('loyalty', 'fill') + '</span><div class="grow"><b>' + esc(T('stempel_judul') || 'Kartu Stempel Digital') + '</b><small>' +
+      (st ? (st.siap && st.siap.length ? '🎁 Hadiah siap ditukar: ' + esc(st.siap[0].label) : st.berikut ? 'Tinggal ' + st.berikut.sisa + ' stempel lagi → ' + esc(st.berikut.label) : 'Kumpulkan stempel setiap transaksi') : 'Kartu Anda aktif — ketuk untuk melihat & tunjukkan QR ke kasir') + '</small></div>' +
+      '<span class="akn-stp-n">' + (st ? st.saldo + '<i>/' + slot + '</i>' : I('qr_code_2')) + '</span></div>' +
+      (st ? '<div class="akn-stp-bar"><i style="width:' + Math.min(100, Math.round(st.saldo / slot * 100)) + '%"></i></div>' : '') + '</a>';
+  }
   function profil(el, me) {
     const m = me.member, L = lelangState();
     const doc = (j, judul, sub) => '<div class="doc-row"><span class="ic">' + I(j === 'ktp' ? 'badge' : 'receipt_long') + '</span><div class="grow"><b>' + judul + '</b><small>' + sub + '</small></div>' + stChip(m[j]) +
       '<label class="btn btn-ghost btn-sm">' + I('photo_camera') + (m[j] === 'belum' ? 'Unggah' : 'Ganti') + '<input type="file" accept="image/*" hidden data-up="' + j + '"></label></div>';
     el.innerHTML = '<div class="col emas-pg">' + goBack('#/') +
       '<div class="member-card"><span class="avatar-i">' + esc((m.nama || 'M').slice(0, 1).toUpperCase()) + '</span><div class="grow"><b>' + esc(m.nama) + '</b><small>' + esc(m.hp) + ' · Member ' + esc(toko()) + '</small></div><button class="icon-btn" data-edit aria-label="Ubah profil">' + I('edit') + '</button></div>' +
+      kartuMini() +
       '<div class="card pad mt12"><h3 class="h3">' + I('verified_user') + 'Verifikasi Member</h3><p class="muted small">Dokumen disimpan privat & hanya dilihat admin toko. Wajib untuk sewa (KTP) dan lelang.</p>' +
       doc('ktp', 'Foto KTP', 'Wajib untuk sewa & lelang') + doc('nota', 'Bukti nota pembelian', 'Foto nota belanja di toko kami') +
       '<div class="doc-row"><span class="ic">' + I('group') + '</span><div class="grow"><b>Media sosial toko</b><small>' + (m.ig ? 'IG: ' + esc(m.ig) : 'Isi username Instagram Anda') + '</small></div>' + (m.ikut_sosmed && m.ig ? '<span class="chip chip-ok">Sudah</span>' : '<span class="chip chip-no">Belum</span>') + '<button class="btn btn-ghost btn-sm" data-sos>' + I('edit') + 'Atur</button></div>' +
@@ -461,6 +472,7 @@
       '<div class="card pad mt12"><h3 class="h3">' + I('event_available') + 'Sewa Saya</h3>' +
       ((me.sewa || []).length ? '<div class="list mt8">' + me.sewa.map(s => '<div class="li"><span class="avatar-i">' + I('favorite') + '</span><div class="grow"><b class="ell">' + esc(s.produk_nama) + '</b><small>' + esc(s.kode) + ' · mulai ' + esc(s.mulai) + ' · ' + rp(s.total) + '</small></div><span class="chip ' + ({ Disetujui: 'chip-ok', Berjalan: 'chip-ok', Selesai: '', Batal: 'chip-no' }[s.status] || 'chip-amber') + '">' + esc(s.status) + '</span></div>').join('') + '</div>' : '<p class="muted small mt8">Belum ada sewa. <a href="#/katalog/' + encodeURIComponent('k:Sewa Pengantin') + '">Lihat produk sewa</a></p>') + '</div>' +
       '<div class="row mt16"><button class="btn btn-ghost grow" data-pw>' + I('key') + 'Ganti sandi</button><button class="btn btn-ghost grow" data-out style="color:var(--danger)">' + I('logout') + 'Keluar</button></div></div>';
+    if (stpOn() && A.cfg.GAS_URL) mapi('m.stempel', {}).then(r => { if (!r || !r.success) return; const lama = JSON.stringify(A.Store.get('stp_me', null)); A.Store.set('stp_me', r.data); const k = el.querySelector('[data-stpmini]'); if (k && lama !== JSON.stringify(r.data)) k.outerHTML = kartuMini(); });
     el.querySelectorAll('[data-up]').forEach(inp => inp.onchange = async () => {
       const file = inp.files[0]; if (!file) return; const lab = inp.closest('label'); lab.classList.add('loading');
       try { const b64 = await compress(file, 1400); const r = await mapi('m.unggah', { jenis: inp.dataset.up, base64: b64, mime: 'image/jpeg' }, null); if (!r.success) throw new Error(r.message); Mem.set({ me: r.data }); A.toast('Terunggah — menunggu verifikasi admin'); profil(el, r.data); }

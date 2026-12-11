@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <!-- © Nabire Kreatif — template berlisensi. Dilarang mengubah/menghapus pelindung lisensi. -->
+  <script src="nk-license.js"></script>
+  <meta charset="utf-8">
+  <title>Membuka…</title>
+  <meta name="robots" content="noindex">
+  <script>
+    /* URL bersih untuk GitHub Pages: /Emaskotabali/produk/ID → buka aplikasi lalu kembalikan alamatnya (tanpa #).
+       Domain sendiri (custom domain) / Vercel: folder aplikasi = akar situs. */
+    (function () {
+      var l = location, seg = /\.github\.io$/i.test(l.hostname) ? 1 : 0;
+      var parts = l.pathname.split('/').filter(Boolean), base = '/' + parts.slice(0, seg).join('/') + (seg ? '/' : '');
+      var rest = parts.slice(seg).join('/');
+      if (/^admin(\/|$)/.test(rest)) { l.replace(base + 'admin/' + l.hash); return; }
+      l.replace(base + '?go=' + encodeURIComponent(rest) + (l.search ? '&' + l.search.slice(1) : '') + l.hash);
+    })();
+  </script>
+</head>
+<body><noscript><div style="position:fixed;left:0;right:0;bottom:0;background:#0b1220;color:#fff;text-align:center;padding:10px;font:13px system-ui">© Nabire Kreatif — Template ini memerlukan JavaScript &amp; lisensi. <a style="color:#F28500" href="https://nabirekreatif.com">nabirekreatif.com</a></div></noscript>
+</body>
+</html>

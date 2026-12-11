@@ -6,6 +6,9 @@
 (function () {
   'use strict';
   const CFG = window.ACC_CONFIG || {};
+  /* lokasi folder aplikasi (untuk URL bersih tanpa #). Skrip dari domain lain (tema Blogger) → akar situs "/" */
+  const _cs = document.currentScript;
+  const BASE_PATH = (function () { try { const u = new URL(_cs.src, location.href); return u.origin !== location.origin ? '/' : u.pathname.replace(/js\/core\.js$/, ''); } catch (e) { return '/'; } })();
   const GAS_URL = String(CFG.GAS_URL || '').trim();
   const LS = 'emas:v1:';
   /* bersihkan cache aplikasi lain/versi lama di domain yang sama (mis. Acc Cell / Bio Link kuliner) agar logo & data tidak tertukar */
@@ -123,7 +126,7 @@
     bid_judul: 'Lelang Live', bid_sub: 'Tawar perhiasan pilihan mulai harga spesial. Penawar tertinggi saat waktu habis jadi pemenang.', bid_extend_menit: '2', bid_batas_jam: '3',
     bid_syarat: 'Bersedia datang ke toko & melunasi maksimal 3 jam setelah lelang ditutup\nMembawa KTP & menunjukkan kode pemenang\nPemenang yang tidak datang otomatis hangus & masuk daftar hitam lelang berikutnya',
     lelang_kosong_judul: 'Belum Ada Lelang Saat Ini', lelang_kosong_teks: 'Lelang dibuka saat event spesial seperti Jumat Berkah. Daftar member & lengkapi syarat dari sekarang agar siap ikut.',
-    member_judul: 'Akun Member', member_sub: 'Daftar cukup dengan nomor HP. Member bisa menyewa perhiasan, ambil promo Flash Sale & ikut Lelang Live.',
+    member_judul: 'Akun Member', member_sub: 'Daftar gratis cukup dengan nomor HP. Satu akun untuk kartu stempel digital & hadiah, promo Flash Sale, Lelang Live, dan sewa perhiasan.',
     sewa_catatan: 'Penyewaan wajib member & KTP asli saat pengambilan. Deposit dikembalikan setelah barang kembali dalam kondisi baik.',
     teks_pesan_keranjang: 'Halo {toko} {cabang}, saya mau pesan:\n{daftar}\n\n*Total: {total}*\nJenis: {jenis}\nNama: {nama}{alamat}{catatan}\n\nTerima kasih!'
   };
@@ -443,7 +446,18 @@
 
   /* ---------------- router hash (halaman tidak dibuang) ---------------- */
   App.page = function (name, def) { App.pages[name] = def; };
-  App.go = function (path) { const h = '#/' + path; if (location.hash === h) route(); else location.hash = h; };
+  /* URL bersih (tanpa #): domain.com/produk/ID — dasbor admin tetap memakai #. Matikan dengan URL_BERSIH:false di config.js */
+  App.basePath = BASE_PATH;
+  App.clean = () => App.mode !== 'admin' && CFG.URL_BERSIH !== false && !!(window.history && history.pushState) && location.protocol !== 'file:';
+  App.url = function (path) { path = String(path || '').replace(/^#?\/?/, ''); return App.clean() ? location.origin + BASE_PATH + path : location.href.split('#')[0].split('?')[0] + (path ? '#/' + path : ''); };
+  function curPath() { let p = location.pathname; if (p.indexOf(BASE_PATH) === 0) p = p.slice(BASE_PATH.length); else p = p.replace(/^\//, ''); return p.replace(/^index\.html?$/i, '').replace(/\/+$/, ''); }
+  App.go = function (path) {
+    path = String(path || '').replace(/^#?\/?/, '');
+    if (!App.clean()) { const h = '#/' + path; if (location.hash === h) route(); else location.hash = h; return; }
+    const u = BASE_PATH + path;
+    if (location.pathname !== u || location.hash) history.pushState(null, '', u);
+    route();
+  };
   App.back = function (fallback) { if (history.length > 1 && App._navCount > 1) history.back(); else App.go(fallback || ''); };
   App._navCount = 0;
   App.rerender = function () {
@@ -479,6 +493,11 @@
   function route() {
     let raw = location.hash.replace(/^#\/?/, '');
     if (/^key\/?$/i.test(raw)) return;                       // menu lisensi (#key) — biarkan halaman saat ini
+    if (App.clean()) {
+      // link lama ber-# (#/produk/ID) tetap jalan → diubah jadi URL bersih
+      if (/^#\//.test(location.hash)) { try { history.replaceState(history.state, '', BASE_PATH + raw + location.search.replace(/[?&]go=[^&]*/, '')); } catch (e) { } }
+      else raw = curPath();
+    }
     const parts = raw.split('/');
     let name, param;
     if (App.mode === 'admin') { name = 'admin'; param = parts.map(decodeURIComponent).filter(Boolean).join('/'); }   // contoh: tampilan/warna
@@ -500,6 +519,7 @@
     const pn = $('#pubnav'); if (pn) pn.hidden = !!def.admin;
     if (changed && !def.keepScroll) App.scrollY(0);
     if (def.title) document.title = def.title(param) + ' — ' + ((App.pub && App.pub.settings && App.pub.settings.nama_toko) || CFG.NAMA_USAHA || 'Bio Link');
+    App._lastPath = App.clean() ? curPath() : raw;
     App.emit('route', name);
   }
   App.route = route;
@@ -613,7 +633,7 @@
     if (App.mode === 'admin' || !App.pub) return;
     const S = SET(), logo = String(S.logo_url || '').trim(), nama = S.nama_toko || CFG.NAMA_USAHA || 'Bio Link', bg = Wc('warna_kartu') || '#FFFFFF';
     // start_url/scope/id WAJIB satu domain dengan halaman (GitHub Pages maupun Blogger); ikon boleh dari domain aset (GitHub)
-    const appRoot = location.origin + location.pathname.replace(/[^/]*$/, ''), aset = new URL(App.base || './', location.href).href.split('#')[0].split('?')[0];
+    const appRoot = App.clean() ? location.origin + BASE_PATH : location.origin + location.pathname.replace(/[^/]*$/, ''), aset = new URL(App.base || './', location.href).href.split('#')[0].split('?')[0];
     const sig = [logo, bg].join('|');
     let ic = Store.get(ICON_KEY, null);
     if (!logo) ic = { sig, i192: aset + 'assets/icon-192.png', i512: aset + 'assets/icon-512.png', mask: aset + 'assets/icon-maskable-512.png', apple: aset + 'assets/apple-touch-icon.png', fav: aset + 'assets/favicon.png' };
@@ -626,11 +646,11 @@
       }
       try { Store.set(ICON_KEY, ic); } catch (e) { }
     }
-    const man = { name: nama, short_name: String(S.nama_pendek || nama).trim(), description: S.meta_deskripsi || S.tagline || '', id: appRoot, start_url: appRoot + '#/', scope: appRoot,
+    const man = { name: nama, short_name: String(S.nama_pendek || nama).trim(), description: S.meta_deskripsi || S.tagline || '', id: appRoot, start_url: appRoot, scope: appRoot,
       display: 'standalone', display_override: ['standalone', 'minimal-ui'], orientation: 'portrait', lang: 'id',
       background_color: Wc('warna_latar'), theme_color: Wc('warna_header'),
       icons: [{ src: ic.i192, sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: ic.i512, sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: ic.mask, sizes: '512x512', type: 'image/png', purpose: 'maskable' }],
-      shortcuts: [{ name: App.T('menu_katalog_judul'), url: appRoot + '#/katalog', icons: [{ src: ic.i192, sizes: '192x192' }] }] };
+      shortcuts: [{ name: App.T('menu_katalog_judul'), url: App.clean() ? appRoot + 'katalog' : appRoot + '#/katalog', icons: [{ src: ic.i192, sizes: '192x192' }] }] };
     if (ic.url) man.icons.forEach(x => { delete x.type; });
     const mj = JSON.stringify(man);
     if (mj === App._manJson) return; App._manJson = mj;
@@ -716,6 +736,18 @@
     document.addEventListener('click', e => { if (e.target.closest('[data-theme-toggle]')) { App.setTheme(App.theme() === 'gelap' ? 'terang' : 'gelap'); } });
     if (window.matchMedia) { const mq = matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', () => App.setTheme()); }
     window.addEventListener('hashchange', route);
+    if (App.clean()) {
+      // datang dari 404.html / fungsi Vercel / tema Blogger: ?go=/produk/ID → URL bersih
+      const q = new URLSearchParams(location.search), go = q.get('go');
+      if (go != null) { q.delete('go'); const rest = q.toString(); try { history.replaceState(null, '', BASE_PATH + go.replace(/^\/+/, '') + (rest ? '?' + rest : '') + location.hash); } catch (e) { } }
+      window.addEventListener('popstate', () => { const k = curPath(); if (k === App._lastPath && !/^#\//.test(location.hash)) return; route(); });
+      // klik link internal #/… → URL bersih tanpa memuat ulang halaman
+      document.addEventListener('click', e => {
+        if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const a = e.target.closest && e.target.closest('a[href^="#/"]'); if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+        e.preventDefault(); App.go(a.getAttribute('href').slice(2));
+      });
+    }
     route();
     App.loadPublic();
     if (App.mode === 'admin') App.warmUp();                       // publik: data sudah diminta sejak <head>, tidak perlu ping tambahan

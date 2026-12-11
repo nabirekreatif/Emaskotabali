@@ -12,6 +12,7 @@
   const isPC = () => !!(window.matchMedia && matchMedia('(min-width: 900px)').matches);
   const abs = u => { u = img(u, 1200); try { return new URL(u, location.href).href; } catch (e) { return u; } };
   const siteUrl = () => location.href.split('#')[0];
+  const urlApp = path => A.url ? A.url(path) : siteUrl() + '#/' + path;
   const GD = () => A.galeriDaftar();
   const gInfo = id => { const g = A.galeriDaftar(true).find(x => x.id === id) || { id, nama: id, judul: 'Galeri ' + id, sub: '', icon: 'photo_library' }; return g; };
   const LBL = id => ({ custom: 'pesanan custom', po: 'pre-order' }[id] || String(gInfo(id).nama || id).toLowerCase());
@@ -204,7 +205,7 @@
     let x0 = null; const st = o.querySelector('[data-st]');
     st.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
     st.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); x0 = null; });
-    const link = g => A.linkBagikan ? A.linkBagikan('galeri', g.id, siteUrl() + '#/galeri/' + g.jenis + '/' + encodeURIComponent(g.id)) : siteUrl() + '#/galeri/' + g.jenis + '/' + encodeURIComponent(g.id);
+    const link = g => A.linkBagikan ? A.linkBagikan('galeri', g.id, urlApp('galeri/' + g.jenis + '/' + encodeURIComponent(g.id))) : urlApp('galeri/' + g.jenis + '/' + encodeURIComponent(g.id));
     o.querySelector('[data-wa]').onclick = () => {
       const g = list[i];
       const msg = isiPesan(T('teks_pesan_galeri'), { toko: toko(), cabang: '', jenis: LBL(g.jenis), kategori: g.kategori + (g.tag ? ' — ' + g.tag : ''), foto: abs(g.foto), link: link(g) });
@@ -270,7 +271,7 @@
             '<div class="fav-acts"><button class="btn btn-wa btn-sm" data-ask="g:' + esc(x.g.id) + '">' + I('chat', 'fill') + 'Tanya</button><button class="icon-btn danger" data-rm="g:' + esc(x.g.id) + '" aria-label="Hapus">' + I('delete') + '</button></div></div></div>').join('') + '</div>' +
         '<div class="fav-bar"><button class="btn btn-ghost" data-clr>' + I('delete_sweep') + 'Kosongkan</button><button class="btn btn-wa grow" data-all>' + I('chat', 'fill') + 'Tanyakan semua (' + V.length + ')</button></div></div>';
       el.querySelector('[data-ft]').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; A.Store.ss('favTab', b.dataset.v); A.rerender(); };
-      const baris = x => x.p ? '• ' + x.p.nama + ' — ' + A.rp(x.p.harga) + '\n  ' + siteUrl() + '#/produk/' + encodeURIComponent(x.p.id) : '• Foto ' + LBL(x.g.jenis) + ' (' + x.g.kategori + ')\n  ' + abs(x.g.foto);
+      const baris = x => x.p ? '• ' + x.p.nama + ' — ' + A.rp(x.p.harga) + '\n  ' + urlApp('produk/' + encodeURIComponent(x.p.id)) : '• Foto ' + LBL(x.g.jenis) + ' (' + x.g.kategori + ')\n  ' + abs(x.g.foto);
       const tanya = arr => A.pickBranch('Halo ' + toko() + ', saya tertarik dengan ' + (arr.length > 1 ? 'beberapa pilihan favorit saya' : 'pilihan ini') + ':\n' + arr.map(baris).join('\n') + '\nMohon info ketersediaan, ukuran & harganya. Terima kasih.', { title: 'Tanyakan — pilih toko' });
       el.onclick = async e => {
         const rm = e.target.closest('[data-rm]'), ask = e.target.closest('[data-ask]'), op = e.target.closest('[data-op]');

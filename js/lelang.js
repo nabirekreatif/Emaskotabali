@@ -101,7 +101,7 @@
       stopPoll(); daftarPage(el);
     }
   });
-  window.addEventListener('hashchange', () => { if (!/^#\/lelang\/.+/.test(location.hash)) stopPoll(); });
+  A.on('route', () => { if (!(A.cur === 'lelang' && A.param)) stopPoll(); });
 
   function lotCard(b) {
     const s = stat(b), live = s === 'berlangsung', soon = s === 'terjadwal';

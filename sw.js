@@ -1,7 +1,7 @@
 /* Service Worker Bio Link WebApp — jaringan dulu (no-cache) untuk berkas aplikasi agar
  * pembaruan & segel lisensi selalu terbaru; cadangan offline dari cache.
  * Data dari Apps Script dan nk-license.js TIDAK di-cache di sini. Naikkan VERSI setiap rilis. */
-const VERSI = 'tokoemas-v11';
+const VERSI = 'tokoemas-v12';
 const SHELL = ['./', 'index.html', 'css/style.css', 'js/core.js', 'js/qr.js', 'js/public.js', 'js/emas.js', 'js/galeri.js', 'js/lelang.js', 'js/ukur.js', 'js/chat.js', 'js/info.js', 'js/stempel.js', 'js/app.js', 'js/demo-data.js', 'js/watermark.js',
   'assets/logo.png', 'assets/icon-192.png', 'manifest.webmanifest'];
 
@@ -21,6 +21,12 @@ self.addEventListener('fetch', e => {
     fetch(req, { cache: 'no-cache' }).then(res => {
       if (res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(VERSI).then(c => c.put(req, copy)); }
       return res;
-    }).catch(() => caches.match(req).then(r => r || caches.match('index.html')))
+    }).catch(() => caches.match(req).then(r => {
+      if (r) return r;
+      // offline + URL bersih (mis. /produk/ID): buka aplikasi di akar dengan ?go= agar berkas relatif tetap benar
+      const scope = new URL(self.registration.scope), rest = url.pathname.slice(scope.pathname.length);
+      if (req.mode === 'navigate' && rest && !/\.[a-z0-9]+$/i.test(rest) && !/^admin/.test(rest)) return Response.redirect(scope.href + '?go=' + encodeURIComponent(rest), 302);
+      return caches.match('index.html');
+    }))
   );
 });

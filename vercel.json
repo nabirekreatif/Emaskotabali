@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    { "source": "/((?!api/|admin|js/|css/|assets/|nk-license)[^.]+)", "destination": "/api/og?path=$1" }
+  ],
+  "headers": [
+    { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/nk-license.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+  ]
+}
