@@ -144,8 +144,8 @@
     if (!A.POSTER_PAGES.some(p => p[0] === name) || (name === 'lelang' && param)) return null;
     const k = 'poster_' + name.replace(/-/g, '_'), set = (A.pub && A.pub.settings) || {};
     if (String(set[k + '_on']).toUpperCase() !== 'YA' || !set[k + '_img']) return null;
-    const ln = String(set[k + '_link'] || '').trim(), ext = /^https?:/i.test(ln);
-    const pic = '<img src="' + esc(img(set[k + '_img'], 1200)) + '" alt="' + esc(set[k + '_alt'] || 'Poster') + '" loading="lazy">';
+    let ln = String(set[k + '_link'] || '').trim(); ln = A.linkIn(ln) || (/^[a-z0-9-]+(\/[\w%.:-]*)*$/i.test(ln) ? '#/' + ln : ln); const ext = /^https?:/i.test(ln);
+    const pic = '<img src="' + esc(img(set[k + '_img'], A.imgW(Math.min(window.innerWidth || 400, 900)))) + '" alt="' + esc(set[k + '_alt'] || 'Poster') + '" loading="lazy">';
     return { key: 'poster', html: ln ? '<a class="pg-poster" href="' + esc(ln) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + pic + '</a>' : '<div class="pg-poster">' + pic + '</div>' };
   });
   document.addEventListener('click', e => { const h = e.target.closest('.gold-card [data-href]'); if (h) { e.preventDefault(); e.stopPropagation(); A.go(String(h.dataset.href).replace(/^#?\/?/, '')); } }, true);

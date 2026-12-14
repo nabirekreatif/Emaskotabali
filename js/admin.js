@@ -257,7 +257,7 @@
       inp.value = '';
     });
   }
-  function compress(file, max, keepPng, wm) {
+  function compress(file, max, keepPng, wm, q) {
     return new Promise((res, rej) => {
       if (/svg/.test(file.type)) { const fr = new FileReader(); fr.onload = () => res({ b64: fr.result, mime: 'image/svg+xml' }); fr.onerror = rej; fr.readAsDataURL(file); return; }
       const im = new Image(), url = URL.createObjectURL(file);
@@ -267,7 +267,7 @@
         const png = keepPng && /png/.test(file.type);
         if (!png) { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); }
         x.drawImage(im, 0, 0, w, h); URL.revokeObjectURL(url);
-        const selesai = () => res({ b64: c.toDataURL(png ? 'image/png' : 'image/jpeg', .85), mime: png ? 'image/png' : 'image/jpeg' });
+        const selesai = () => res({ b64: c.toDataURL(png ? 'image/png' : 'image/jpeg', q || .85), mime: png ? 'image/png' : 'image/jpeg' });
         // watermark dibakar permanen ke piksel sebelum disimpan (burned-in)
         if (wm && window.WM) window.WM.bakar(c, wm).then(selesai, e => { A.toast('Watermark dilewati: ' + (e.message || e), 'err'); selesai(); }); else selesai();
       };
@@ -277,7 +277,15 @@
   }
   async function uploadFile(file, folder, wm) {
     try {
-      const c = await compress(file, folder === 'QRIS' ? 1200 : 1400, folder === 'QRIS' || folder === 'Logo', wm);
+      // Banner/slide hero, poster & popup: jaga ketajaman — foto yang sudah ringkas diunggah APA ADANYA (tanpa kompres ulang),
+      // yang besar dikecilkan ke 2000 px dengan kualitas tinggi.
+      const tajam = folder === 'Banner' || folder === 'Popup';
+      let c = null;
+      if (tajam && !wm && /^image\/(jpe?g|png|webp)$/.test(file.type) && file.size <= 2.5e6) {
+        const dim = await new Promise(r => { const im = new Image(), u = URL.createObjectURL(file); im.onload = () => { URL.revokeObjectURL(u); r(Math.max(im.naturalWidth, im.naturalHeight)); }; im.onerror = () => r(99999); im.src = u; });
+        if (dim <= 2400) c = await new Promise((r, j) => { const fr = new FileReader(); fr.onload = () => r({ b64: fr.result, mime: file.type }); fr.onerror = j; fr.readAsDataURL(file); });
+      }
+      if (!c) c = await compress(file, folder === 'QRIS' ? 1200 : tajam ? 2000 : 1400, folder === 'QRIS' || folder === 'Logo', wm, tajam ? .92 : .85);
       const r = await A.api('uploadImage', { folder, base64: c.b64, mime: c.mime, nama: file.name.replace(/\.[^.]+$/, '') }, { timeout: 120000 });
       if (!r.success) { A.toast(r.message, 'err'); return null; }
       return r.data;

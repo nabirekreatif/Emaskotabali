@@ -187,13 +187,38 @@
   };
   App.kgItems = function () { let a = null; try { a = JSON.parse(((App.mode === 'admin' && App.admin && App.admin.settings) || (App.pub && App.pub.settings) || {}).kg_items || 'null'); } catch (e) { } return Array.isArray(a) && a.length ? a : KG_DEF(); };
   App.KG_DEF = KG_DEF;
+  /** Link internal → '#/halaman' (dibuka di dalam aplikasi, tanpa jendela baru).
+   *  Menerima: /stempel · /galeri/custom · #/katalog · https://domain-sendiri/katalog · /?go=lelang.
+   *  Domain lain → '' (biarkan dibuka di jendela baru). */
+  App.linkIn = function (u) {
+    u = String(u || '').trim(); if (!u) return '';
+    if (/^#\//.test(u)) return u;
+    let p = null;
+    if (/^\/(?!\/)/.test(u)) p = u;
+    else if (/^(https?:)?\/\//i.test(u)) {
+      try {
+        const x = new URL(u, location.href), h = x.hostname.replace(/^www\./, ''), own = [location.hostname.replace(/^www\./, '')];
+        const su = String((App.pub && App.pub.settings && (App.pub.settings.APP_URL || App.pub.settings.situs_url)) || ''); try { if (su) own.push(new URL(su).hostname.replace(/^www\./, '')); } catch (e) {}
+        if (own.indexOf(h) > -1) p = x.pathname + x.search + x.hash;
+      } catch (e) {}
+    }
+    if (p == null) return '';
+    const bp = App.basePath || '/'; if (bp !== '/' && p.toLowerCase().indexOf(bp.toLowerCase()) === 0) p = '/' + p.slice(bp.length);
+    p = p.replace(/^\/+/, '');
+    const go = p.match(/^(?:index\.html)?\?go=([^&#]*)/); if (go) p = decodeURIComponent(go[1]);
+    p = p.replace(/^(index\.html)?#?\/?/, '');
+    if (/^admin(\/|$)/i.test(p)) return '';
+    return '#/' + p;
+  };
   App.menuLink = function (m) {
     let l = String((m && m.link) || '').trim();
+    const li = App.linkIn(l); if (li) l = li;
     const pages = { bio: '#/', katalog: '#/katalog', bayar: '#/bayar', pembayaran: '#/bayar', layanan: '#/layanan', lokasi: '#/lokasi', keranjang: '#/keranjang' };
     if (pages[l]) return { href: pages[l], attr: ' data-nav="' + (l === 'pembayaran' ? 'bayar' : l) + '"' };
     if (/^aksi:/.test(l)) return { href: '#', attr: ' data-act="' + l.slice(5) + '"' + (l === 'aksi:menu' ? ' data-menu' : '') };
     if (/^kat:/.test(l)) return { href: '#/katalog/' + encodeURIComponent('k:' + l.slice(4)), attr: ' data-nav="katalog"' };
     if (/^cari:/.test(l)) return { href: '#/katalog/' + encodeURIComponent('q:' + l.slice(5)), attr: ' data-nav="katalog"' };
+    if (/^[a-z0-9-]+(\/[\w%.:-]*)*$/i.test(l) && !pages[l]) l = '#/' + l;   // nama halaman polos: stempel, galeri/custom
     if (/^#\//.test(l)) { const nv = { '#/harga-emas': 'harga', '#/jual-emas': 'jualemas', '#/lelang': 'lelang', '#/flash-sale': 'flash', '#/ukur-cincin': 'ukur-cincin', '#/chat': 'chat', '#/akun': 'akun', '#/favorit': 'favorit', '#/galeri/custom': 'galeri', '#/galeri/po': 'galeripo' }[l] || (/^#\/galeri\/[\w-]+$/.test(l) ? 'galeri-' + l.slice(9) : ''); return { href: l, attr: nv ? ' data-nav="' + nv + '"' : '' }; }
     if (/^#./.test(l)) return { href: '#/katalog/' + encodeURIComponent('q:' + l.slice(1)), attr: ' data-nav="katalog"' };
     if (/^(https?:|mailto:|tel:)/i.test(l)) return { href: l, attr: ' target="_blank" rel="noopener"' };
@@ -443,7 +468,9 @@
         hero: b0 && (App.pub.sections || []).some(x => x.id === 'hero' && x.tampil !== false) ? img(b0.gambar_url, heroW()) : '', logo: App.pub.settings && App.pub.settings.logo_url ? img(App.pub.settings.logo_url, 300) : '', bg: getComputedStyle(document.body).backgroundColor, ac: App.T('warna_aksen') || '' });
     } catch (e) { }
   }
-  const heroW = App.heroW = () => (window.innerWidth || 400) > 600 ? 960 : 720;
+  /** Lebar gambar (px) sesuai lebar tampil × kepadatan layar (HP 3×) — dibulatkan agar cache CDN Google tetap terpakai. */
+  App.imgW = (cssW) => Math.min(2000, Math.ceil(Math.min(cssW || 400, 1400) * Math.min(window.devicePixelRatio || 1, 3) / 400) * 400);
+  const heroW = App.heroW = () => App.imgW(Math.min(window.innerWidth || 400, 1100));
   /* ---------------- event kecil ---------------- */
   const ev = {};
   App.on = (n, f) => (ev[n] = ev[n] || []).push(f);
@@ -749,8 +776,13 @@
       // klik link internal #/… → URL bersih tanpa memuat ulang halaman
       document.addEventListener('click', e => {
         if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        const a = e.target.closest && e.target.closest('a[href^="#/"]'); if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
-        e.preventDefault(); App.go(a.getAttribute('href').slice(2));
+        const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.hasAttribute('download') || a.hasAttribute('data-wa-any')) return;
+        const h = a.getAttribute('href') || '';
+        if (/^#\//.test(h)) { if (a.target === '_blank') return; e.preventDefault(); App.go(h.slice(2)); return; }
+        // link manual ke domain sendiri (/stempel, https://domain-ini/katalog) → tetap di dalam aplikasi, tanpa jendela baru
+        if (/^(mailto:|tel:|javascript:|#)/i.test(h) || /\.(jpe?g|png|webp|gif|svg|pdf|zip|apk|xml|json|js|css)(\?|#|$)/i.test(h)) return;
+        const li = App.linkIn(h); if (!li || li === '#/' + 'admin') return;
+        e.preventDefault(); App.go(li.slice(2));
       });
     }
     route();

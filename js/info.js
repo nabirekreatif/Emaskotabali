@@ -64,11 +64,11 @@
   A.popupHtml = function (s, opt) {
     opt = opt || {};
     const gaya = s.popup_gaya || 'kartu', gb = s.popup_gambar || (((A.pub || A.admin || {}).banners || [])[0] || {}).gambar_url;
-    const tujuan = opt.tujuan || ((t, d) => { t = String(t || d || ''); return t === 'none' ? '' : t === 'wa' ? 'https://wa.me/' : /^https?:/.test(t) ? t : '#/' + t.replace(/^#?\/?/, ''); });
+    const tujuan = opt.tujuan || ((t, d) => { t = String(t || d || ''); return t === 'none' ? '' : t === 'wa' ? 'https://wa.me/' : (A.linkIn && A.linkIn(t)) || (/^https?:/.test(t) ? t : '#/' + t.replace(/^#?\/?/, '')); });
     const t1 = tujuan(s.popup_tombol_tujuan, 'katalog'), t2 = s.popup_tombol2_teks ? tujuan(s.popup_tombol2_tujuan, 'none') : '';
     const ext = u => /^https?:/.test(u) ? ' target="_blank" rel="noopener"' : '';
     const mundur = s.popup_selesai && String(s.popup_hitung).toUpperCase() !== 'TIDAK' ? A.hitungMundur(s.popup_selesai) : '';
-    const img2 = gb ? '<img class="pp-img" src="' + esc(opt.imgFn ? opt.imgFn(gb) : img(gb, 900)) + '" alt="">' : '';
+    const img2 = gb ? '<img class="pp-img" src="' + esc(opt.imgFn ? opt.imgFn(gb) : img(gb, A.imgW(Math.min(window.innerWidth || 400, 520)))) + '" alt="">' : '';
     const teks = '<div class="pp-body">' + (s.popup_label ? '<span class="pp-label">' + esc(s.popup_label) + '</span>' : '') +
       (gaya === 'poster' ? '' : '<h3>' + esc(s.popup_judul || 'Promo') + '</h3>' + (s.popup_teks ? '<p>' + esc(s.popup_teks).replace(/\n/g, '<br>') + '</p>' : '')) +
       (mundur ? '<div class="pp-cd">' + I('timer') + '<span data-cd>' + esc(mundur) + '</span></div>' : '') +
@@ -112,7 +112,7 @@
         '<h1>' + esc(T('dl_judul') || toko()) + '</h1><p>' + esc(T('dl_sub') || s.tagline || 'Toko online resmi Toko Emas Putri Bali — perhiasan emas & perak, logam mulia, custom & cincin nikah, cuci & patri emas. Melayani dengan amanah sejak 1980-an.') + '</p>' +
         '<div class="dl-cta"><a class="btn btn-amber btn-lg" href="#/katalog">' + I('diamond') + 'Lihat Katalog</a>' + (wa ? '<a class="btn btn-ghost btn-lg dl-wa" href="' + esc(A.waUrl(wa, 'Halo ' + toko() + ', saya ingin bertanya.')) + '" target="_blank" rel="noopener">' + I('chat') + 'Chat WhatsApp</a>' : '') + '</div>' +
         '<div class="dl-trust">' + chip('workspace_premium', 'Kadar terjamin') + chip('receipt_long', 'Bersurat resmi') + chip('currency_exchange', 'Buyback cepat') + '</div></div>' +
-        '<div class="dl-visual">' + (hero && hero.gambar_url ? '<img class="dl-hero-img" src="' + esc(img(hero.gambar_url, 1100)) + '" alt="' + esc(hero.judul || toko()) + '">' : '<div class="dl-hero-logo"><img src="' + esc(logo) + '" alt=""></div>') +
+        '<div class="dl-visual">' + (hero && hero.gambar_url ? '<img class="dl-hero-img" src="' + esc(img(hero.gambar_url, A.imgW(700))) + '" alt="' + esc(hero.judul || toko()) + '">' : '<div class="dl-hero-logo"><img src="' + esc(logo) + '" alt=""></div>') +
         (ks.length ? '<a class="dl-price" href="#/harga-emas"><div class="dl-ph"><span class="gc-live"><i></i>Harga emas hari ini</span><small>per gram</small></div>' + ks.slice(0, 4).map(k => '<div class="dl-pr"><b>' + esc(k.kode) + '</b><span>' + rp(k.jual) + '</span></div>').join('') + '</a>' : '') +
         '</div></div></section>' +
       (A.SECTIONS && A.SECTIONS.kategori_grid ? '<section class="dl-sec dl-kat"><div class="dl-wrap">' + A.SECTIONS.kategori_grid() + '</div></section>' : '') +

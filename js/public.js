@@ -18,6 +18,7 @@
     t = String(t == null ? '' : t).trim();
     if (!t) t = def || 'none';
     if (t === 'none') return '';
+    const li = A.linkIn(t); if (li) return li;   // /stempel, https://domain-sendiri/katalog → di dalam aplikasi
     if (t === 'wa') { const b = (A.pub && A.pub.branches || []).find(x => x.nomor_wa); return b ? A.waUrl(b.nomor_wa, 'Halo, saya tertarik dengan promo ' + ((S().popup_judul) || '') + '.') : ''; }
     if (/^https?:\/\//i.test(t) || /^(wa\.me|mailto:|tel:)/i.test(t)) return /^wa\.me/i.test(t) ? 'https://' + t : t;
     if (t[0] === '#' && t[1] === '/') return t;
@@ -54,7 +55,7 @@
     hero: () => {
       const b = A.pub.banners || []; if (!b.length) return '';
       return '<div class="hero" data-hero><div class="hero-track">' + b.map((x, i) =>
-        (tujuan(x.tujuan_klik) ? '<a class="slide" href="' + esc(tujuan(x.tujuan_klik)) + '"' + (/^https?:/.test(tujuan(x.tujuan_klik)) ? ' target="_blank" rel="noopener"' : '') + '>' : '<div class="slide nolink">') +
+        (tujuan(x.tujuan_klik) ? '<a class="slide' + (x.label || x.judul || x.subjudul ? '' : ' poster') + '" href="' + esc(tujuan(x.tujuan_klik)) + '"' + (/^https?:/.test(tujuan(x.tujuan_klik)) ? ' target="_blank" rel="noopener"' : '') + '>' : '<div class="slide nolink' + (x.label || x.judul || x.subjudul ? '' : ' poster') + '">') +
         '<img src="' + esc(img(x.gambar_url, A.heroW())) + '" alt="' + esc(x.judul || 'Promo') + '"' + (i ? ' loading="lazy"' : ' fetchpriority="high"') + '>' +
         '<div class="slide-cap">' + (x.label ? '<span class="chip">' + esc(x.label) + '</span>' : '') + (x.judul ? '<h3>' + esc(x.judul) + '</h3>' : '') + (x.subjudul ? '<p>' + esc(x.subjudul) + '</p>' : '') + '</div>' + (tujuan(x.tujuan_klik) ? '</a>' : '</div>')).join('') +
         '</div>' + (b.length > 1 ? '<div class="dots">' + b.map((_, i) => '<i' + (i ? '' : ' class="on"') + '></i>').join('') + '</div>' : '') + '</div>';
