@@ -1,4 +1,4 @@
-# Panduan Instalasi — Emas Kota Bali (LinkBio Pro edisi Toko Emas & Perhiasan)
+# Panduan Instalasi — putriemas.id (LinkBio Pro edisi Toko Emas & Perhiasan)
 
 Link Bio + Katalog Perhiasan yang harganya mengikuti **Harga Emas Hari Ini** + Jual Emas (buyback) + Member nomor HP + Lelang + Sewa Perhiasan Pengantin
 Frontend (GitHub Pages) ⇄ Google Apps Script (REST API) + Google Sheets + Google Drive
@@ -46,7 +46,7 @@ Frontend (GitHub Pages) ⇄ Google Apps Script (REST API) + Google Sheets + Goog
 2. Buka `js/config.js` dengan Notepad, lalu tempel URL `/exec` di antara tanda kutip:
    ```js
    GAS_URL: 'https://script.google.com/macros/s/AKfycb.../exec',
-   NAMA_USAHA: 'Emas Kota Bali',
+   NAMA_USAHA: 'putriemas.id',
    ```
 3. Simpan. Bila `GAS_URL` kosong, website tetap tampil dalam **mode demo** memakai data contoh bawaan.
 
@@ -179,7 +179,7 @@ Saat mengedit slide, pilih **Tujuan saat diklik**: halaman di situs (Katalog / R
 ## 4c. Edisi Toko Emas: fitur khusus
 
 **Data contoh (bawaan).** Setelah `setupAplikasi()`:
-- 2 toko: **Emas Kota Bali** (Denpasar) dan cabang **Emas Putri Bali** (Ubud), jam 09.00–21.00 WITA. Nomor WA contoh `0812-0000-1111/2222` **bukan nomor asli**, jadi ganti di **Cabang & Sosmed**.
+- 2 toko: **Toko Emas Putri Bali** (Kompleks Pasar Oyehe, Nabire) dan **Toko Emas Kota Bali (Pusat)**, jam 08.00–17.00 WIT. Nomor WA contoh `0812-0000-1111/2222` **bukan nomor asli**, jadi ganti di **Cabang & Sosmed**.
 - 23 produk: perhiasan emas (cincin, kalung, gelang, anting, liontin, logam mulia), perak 925, non-logam (kotak perhiasan, gelang biji, cincin batu akik, kalung mutiara), dan produk **sewa** pengantin (set seserahan, mahkota payas, set perhiasan, kotak mahar).
 - 14 kadar (ANTAM, LM, 24K–6K, perak 999 & 925), event **Lelang Jumat Berkah**, 5 layanan (service, patri, cuci & sepuh, custom, buyback).
 
@@ -333,7 +333,7 @@ Keduanya **hanya** bisa dijalankan dari editor Apps Script. Tidak ada tombol di 
 | Kebutuhan | Fungsi yang dijalankan (▶) | Hasil |
 |---|---|---|
 | Mengisi ulang data contoh | **`jalankanResetDataContoh`** | Menu, slide, rekening, layanan, dan statistik diganti data contoh paket aktif. **Akun admin, outlet, sosmed, dan pengaturan utama tidak diubah.** |
-| Pakai data contoh **toko emas** (bawaan) | **`gantiKeDataEmas`** | 23 perhiasan (emas, perak, non-logam, sewa pengantin), 14 kadar, 4 slide, 5 layanan, toko Emas Kota Bali & Emas Putri Bali, FAQ, menu & teks toko emas, event lelang contoh. Akun admin & member tidak diubah. |
+| Pakai data contoh **toko emas** (bawaan) | **`gantiKeDataEmas`** | 27 produk (perhiasan emas, perak, non-logam, sewa pengantin + 6 logam mulia), 14 kadar, 4 slide, 5 layanan, Toko Emas Putri Bali & Toko Emas Kota Bali (Pusat), FAQ, menu & teks toko emas, event lelang contoh. Akun admin & member tidak diubah. |
 | Pakai data contoh **kuliner** | **`gantiKeDataKuliner`** | Data contoh rumah makan. Akun admin tidak diubah. |
 | Pakai data contoh **toko HP** | **`gantiKeDataHP`** | Data contoh konter handphone (katalog HP, servis, tukar tambah). Akun admin tidak diubah. |
 | Lupa sandi admin/superadmin (paling mudah) | Halaman masuk dasbor → **Lupa sandi? Kirim tautan ke email** | Tautan **sekali pakai, berlaku 30 menit** dikirim ke Gmail akun (kolom email di **Admin & Akses**). Superadmin tanpa email menerima di **Gmail pemilik Apps Script**. Sandi lama tetap berlaku sampai tautan dipakai. |
@@ -389,9 +389,9 @@ Dasbor → **Migrasi Data** → tempel URL spreadsheet lama → pilih data → *
   - Tombol bagikan ke **WhatsApp, Facebook, Telegram, X**, dan aplikasi lain.
 - Tombol bagikan di halaman detail produk memakai lembar yang sama, jadi QR-nya langsung membuka produk tersebut.
 
-- **Nama aplikasi di layar HP**: atur di **Bagian → Profil & Logo → Nama aplikasi di layar HP** (bawaan "Emas Kota Bali").
+- **Nama aplikasi di layar HP**: atur di **Bagian → Profil & Logo → Nama aplikasi di layar HP** (bawaan "putriemas.id").
   - Sebelumnya nama terpotong menjadi "Emas Kota Ba" oleh template. Sekarang nama dikirim utuh.
-  - Beberapa launcher Android tetap memotong nama panjang. Bila masih terpotong, pakai nama yang lebih pendek (mis. "Kota Bali").
+  - Beberapa launcher Android tetap memotong nama panjang. Bila masih terpotong, pakai nama yang lebih pendek (mis. "PutriEmas").
   - Untuk aplikasi yang **sudah terpasang**, hapus dulu ikon lama lalu pasang ulang agar nama baru terbaca.
 
 ## 10. Lisensi template (Nabire Kreatif)
@@ -433,6 +433,17 @@ Catatan Blogger:
 ---
 
 ## Update dari versi sebelumnya
+
+**putriemas.id v10** (merek & logo baru, katalog Perhiasan / Logam Mulia, desktop lebih rapi):
+1. **Backend** — tempel ulang **`Emas.gs`**, **`Kode.gs`** (zona waktu kini **WIT / Asia/Jayapura** untuk Nabire), **`Stempel.gs`**, **`Bagikan.gs`** → **Deploy → Kelola deployment → Edit → Versi baru**.
+2. **Ganti merek sekali klik** — di editor Apps Script pilih fungsi **`terapkanMerekPutriEmas`** → **Jalankan**. Fungsi ini mengganti semua teks "Emas Kota Bali" di pengaturan menjadi **putriemas.id**, mengisi tagline, deskripsi SEO, teks footer, ringkasan *Tentang kami*, mengosongkan URL logo lama (agar logo baru bawaan dipakai), dan mengaktifkan **beranda khusus desktop**. Data produk, member, stempel, dan transaksi **tidak disentuh**. Setelah itu cek dasbor → **Lokasi/Cabang** (nama, alamat, jam buka) — nama cabang sengaja tidak diubah otomatis.
+3. **Frontend** — unggah **seluruh isi ZIP v10** (berkas tersegel lisensi berubah semua, jadi jangan hanya sebagian). Logo baru ada di `assets/` (`logo.png`, `icon-*.png`, `favicon.png`, `apple-touch-icon.png`, `logo-horizontal.png`, `og-cover.jpg`). Ganti juga `NAMA_USAHA` di `js/config.js` lama menjadi `'putriemas.id'`. Blogger: pasang `tema-putriemas-v21.xml`.
+4. **Katalog 2 pilihan** — halaman Katalog kini punya tab **Perhiasan** dan **Logam Mulia**. Produk masuk tab Logam Mulia bila **Kategori = "Logam Mulia"** (atau kadar ANTAM/LM). Pil kategori bertulisan dihapus; pilih filter lewat **ikon filter** (juga di halaman Galeri).
+   - Filter **Perhiasan**: kategori, kadar, lokasi, urutkan, sembunyikan stok habis.
+   - Filter **Logam Mulia**: merek (Antam, UBS, Galeri 24…), gramasi (0,5 – 100 gr), rentang berat **dari … sampai … gram**, kondisi (Baru segel / Bekas), sertifikat/kemasan, lokasi, urutkan (harga, gram terkecil/terbesar, terbaru).
+   - Isian produk LM di dasbor: **Merek** = Antam/UBS/…, **Berat** = gram, **Label/Kondisi** = "Baru segel" atau "Bekas mulus", **Kelengkapan** — isi pertama = sertifikat (mis. `Sertifikat CertiEye, kemasan segel`). Pilihan filter terbentuk otomatis dari data ini.
+5. **Foto produk bersih** — di kartu katalog hanya tombol favorit (dan tanda "Habis" bila stok habis). Kadar, berat, label (Best Seller/Baru), dan lokasi pindah ke bawah foto; status lengkap ada di halaman detail.
+6. **Desktop (≥1024 px)** — beranda khusus desktop aktif bawaan; tab, kolom cari, dan ikon filter katalog dalam satu baris; galeri & layanan di beranda selalu mengisi baris penuh; nama cabang yang sama-sama di Nabire kini dibedakan ("Putri Bali" / "Kota Bali (Pusat)"). **Tampilan HP tidak berubah** selain revisi katalog di atas. Beranda desktop bisa dimatikan di dasbor → **Beranda Desktop & Info**.
 
 **Dari edisi Kuliner/HP ke edisi Toko Emas**:
 1. Disarankan proyek Apps Script & spreadsheet **baru**: tempel kelima berkas `.gs` (termasuk **`Emas.gs` baru**), jalankan `setupAplikasi()`. Paket toko emas terpasang otomatis.

@@ -31,7 +31,10 @@
     if (c === 'semua') return 'Semua';
     const list = (App.mode === 'admin' ? (App.admin && App.admin.branches) : (App.pub && App.pub.branches)) || [];
     const b = list.find(x => String(x.id) === String(c));
-    return b ? String(b.kota || String(b.nama || c).replace(/^Cabang\s+/i, '')) : String(c || '');
+    if (!b) return String(c || '');
+    const pendek = String(b.nama || c).replace(/^(Cabang|Toko\s+Emas)\s+/i, '');
+    // dua cabang di kota yang sama (mis. sama-sama Nabire) → pakai nama toko agar bisa dibedakan
+    return b.kota && list.filter(x => String(x.kota || '').toLowerCase() === String(b.kota).toLowerCase()).length < 2 ? String(b.kota) : pendek;
   };
   const tgl = iso => { if (!iso) return '-'; const d = new Date(iso); if (isNaN(d)) return String(iso); return d.toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
   const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2);
@@ -116,7 +119,7 @@
     galeri_po_judul: 'Galeri Pre-Order', galeri_po_sub: 'Model perhiasan terbaru yang belum ada di toko — bisa dipesan (PO).',
     galeri_kategori: 'Cincin, Cincin Kawin, Kalung, Liontin Nama, Gelang, Anting, Set Perhiasan, Perhiasan Adat',
     galeri_layout_hp: 'grid', galeri_layout_pc: 'masonry', galeri_layouts: 'grid,mosaik,masonry,besar,rapat', galeri_jarak: 'normal', galeri_sudut: 'bulat', galeri_label: 'YA',
-    galeri_bio_judul: 'Galeri Kota Bali', galeri_bio_jumlah: '8', galeri_bio_efek: 'jalan', galeri_bio_acak: 'YA',
+    galeri_bio_judul: 'Galeri putriemas.id', galeri_bio_jumlah: '8', galeri_bio_efek: 'jalan', galeri_bio_acak: 'YA',
     teks_pesan_galeri: 'Halo {toko} {cabang}, saya tertarik dengan contoh {jenis} ini ({kategori}). Bisa dibuatkan/dipesan? Mohon info kadar, berat, harga & lama pengerjaan.\nFoto: {foto}\nLihat: {link}',
     jual_judul: 'Jual Emas dengan Harga Tertinggi', jual_sub: 'Kami membeli emas perhiasan, logam mulia, emas lama, patah, rusak, hingga tanpa surat.',
     jual_poin: 'Emas perhiasan & logam mulia\nEmas lama, patah & rusak\nEmas tanpa surat\nDitimbang & dicek kadar di depan Anda\nDibayar tunai atau transfer saat itu juga',

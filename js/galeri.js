@@ -128,16 +128,14 @@
     el.innerHTML = '<div class="wide gal-pg"><div class="gal-hero"><div class="gal-sw" role="tablist" aria-label="Pilih galeri">' + GD().map(g => '<a href="#/galeri/' + esc(g.id) + '" role="tab" aria-selected="' + (g.id === GS.jenis) + '" class="' + (g.id === GS.jenis ? 'on' : '') + '">' + I(g.icon || 'photo_library') + '<span>' + esc(g.nama) + '</span><small>' + items(g.id).length + '</small></a>').join('') + '</div>' +
       '<h1>' + esc(J.judul) + '</h1><p>' + esc(J.sub || '') + '</p><div class="gal-stat"><span>' + I('photo_library') + all.length + ' foto</span><span>' + I('category') + catList.length + ' kategori</span></div></div>' +
       '<div class="gal-bar"><div class="search">' + I('search') + '<input type="search" placeholder="Cari model, mis. cincin nama…" value="' + esc(GS.q) + '" data-gq aria-label="Cari foto"></div>' +
-      '<button type="button" class="gal-tb' + (nF ? ' act' : '') + '" data-gf aria-label="Filter & urutkan">' + I('tune') + '<span>Filter</span>' + (nF ? '<b>' + nF + '</b>' : '') + '</button>' +
-      (oks.length > 1 ? '<div class="gal-lw"><button type="button" class="gal-tb" data-gl aria-haspopup="true" aria-expanded="false" aria-label="Tampilan: ' + LAYOUT[lay][1] + '">' + I(LAYOUT[lay][0]) + '<span>' + LAYOUT[lay][1] + '</span>' + I('expand_more') + '</button>' +
+      '<button type="button" class="gal-tb icon-only' + (nF ? ' act' : '') + '" data-gf aria-label="Filter & urutkan" title="Filter & urutkan">' + I('tune') + (nF ? '<b>' + nF + '</b>' : '') + '</button>' +
+      (oks.length > 1 ? '<div class="gal-lw"><button type="button" class="gal-tb icon-only" data-gl aria-haspopup="true" aria-expanded="false" aria-label="Tampilan: ' + LAYOUT[lay][1] + '" title="Tampilan: ' + LAYOUT[lay][1] + '">' + I(LAYOUT[lay][0]) + '</button>' +
         '<div class="gal-pop" data-gp hidden role="menu"><div class="gp-h">Tampilan galeri</div>' + oks.map(k => '<button type="button" role="menuitemradio" aria-checked="' + (k === lay) + '" data-lay="' + k + '" class="' + (k === lay ? 'on' : '') + '">' + I(LAYOUT[k][0]) + '<span>' + LAYOUT[k][1] + '</span>' + (k === lay ? I('check') : '') + '</button>').join('') + '</div></div>' : '') + '</div>' +
-      '<div class="pills gal-chips" data-gk><button class="pill' + (GS.kat ? '' : ' on') + '" data-k="">Semua <small>' + all.length + '</small></button>' + catList.map(c => '<button class="pill' + (c === GS.kat ? ' on' : '') + '" data-k="' + esc(c) + '">' + esc(c) + ' <small>' + cats[c] + '</small></button>').join('') + '</div>' +
       (nF ? '<div class="gal-act">' + (GS.kat ? '<button data-clr="kat">' + esc(GS.kat) + I('close') + '</button>' : '') + (GS.urut !== 'baru' ? '<button data-clr="urut">' + I(URUT[GS.urut][0]) + esc(URUT[GS.urut][1]) + I('close') + '</button>' : '') + '<button data-clr="all" class="lnk">Hapus filter</button></div>' : '') +
       '<div data-gg></div><div class="gal-more" data-gm></div>' +
       '<div class="gal-foot"><span>' + I('info') + 'Ketuk foto untuk melihat besar & menanyakannya lewat WhatsApp.</span></div></div>';
     const q = el.querySelector('[data-gq]');
     q.addEventListener('input', A.debounce(() => { GS.q = q.value; GS.n = 24; grid(el, true); }, 220));
-    el.querySelector('[data-gk]').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; GS.kat = b.dataset.k; GS.n = 24; draw(el); };
     const act = el.querySelector('.gal-act'); if (act) act.onclick = e => { const b = e.target.closest('[data-clr]'); if (!b) return; const c = b.dataset.clr; if (c !== 'urut') GS.kat = ''; if (c !== 'kat') GS.urut = 'baru'; GS.n = 24; draw(el); };
     el.querySelector('[data-gf]').onclick = () => filterSheet(el, catList, cats, all.length);
     const gl = el.querySelector('[data-gl]'), gp = el.querySelector('[data-gp]');
@@ -148,7 +146,6 @@
       gp.onclick = e => { const b = e.target.closest('[data-lay]'); if (!b) return; A.Store.set('gal_' + (isPC() ? 'pc' : 'hp'), b.dataset.lay); tutup(); draw(el); };
     }
     const on = el.querySelector('.gal-sw a.on'); if (on && on.scrollIntoView) { const sw = on.parentNode; sw.scrollLeft = Math.max(0, on.offsetLeft - (sw.clientWidth - on.offsetWidth) / 2); }
-    const ch = el.querySelector('.gal-chips .pill.on'); if (ch) { const p = ch.parentNode; p.scrollLeft = Math.max(0, ch.offsetLeft - 16); }
     grid(el, true);
   }
   function filterSheet(el, catList, cats, total) {

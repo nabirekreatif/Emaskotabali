@@ -217,41 +217,58 @@
   });
 
   /* ======================= KATALOG ======================= */
-  const K = A.kat = { q: '', cab: '', kat: '', sort: '', hideSold: false, n: 12, scroll: 0 };
+  const K = A.kat = { q: '', cab: '', kat: '', sort: '', hideSold: false, n: 12, scroll: 0, jenis: 'perhiasan', kadar: '', merek: '', gram: '', gmin: '', gmax: '', kondisi: '', sert: '' };
   const PER = 12;
   const SORTS = [['', 'Rekomendasi'], ['murah', 'Harga terendah'], ['mahal', 'Harga tertinggi'], ['baru', 'Terbaru']];
+  const SORTS_LM = [['', 'Rekomendasi'], ['murah', 'Harga terendah'], ['mahal', 'Harga tertinggi'], ['gkecil', 'Gram terkecil'], ['gbesar', 'Gram terbesar'], ['baru', 'Terbaru']];
   const CATS = () => [''].concat(A.kategori());
   const catLabel = c => c ? c : T('label_semua');
+  /* Logam mulia: kategori "Logam Mulia" (atau kadar/merek batangan) — dipisah dari perhiasan */
+  const isLM = p => /logam\s*mulia|batangan/i.test(p.kategori || '') || /^(antam|lm|ubs)$/i.test(String(p.kadar || '').trim());
+  A.isLM = isLM;
+  const isLMcat = c => /logam\s*mulia|batangan/i.test(c || '');
+  const gramOf = p => Number(String(p.berat || '').replace(',', '.')) || 0;
+  const uniq = (arr) => [...new Set(arr.map(x => String(x || '').trim()).filter(Boolean))];
+  const sertOf = p => String(p.kelengkapan || '').split(',')[0].trim();
+  const FKEYS = { perhiasan: ['kat', 'kadar', 'cab', 'sort', 'hideSold'], lm: ['merek', 'gram', 'gmin', 'gmax', 'kondisi', 'sert', 'cab', 'sort', 'hideSold'] };
   function filtered(f) {
-    f = f || K; const q = f.q.trim().toLowerCase();
+    f = f || K; const q = String(f.q || '').trim().toLowerCase(), lm = f.jenis === 'lm';
     const list = (A.pub.products || []).filter(p => {
-      if (f.kat && p.kategori !== f.kat) return false;
-      if (f.cab && p.cabang !== f.cab && p.cabang !== 'keduanya') return false;
+      if (isLM(p) !== lm) return false;
+      if (!lm && f.kat && p.kategori !== f.kat) return false;
+      if (!lm && f.kadar && String(p.kadar) !== f.kadar) return false;
+      if (lm && f.merek && String(p.merek || '').trim() !== f.merek) return false;
+      if (lm && f.gram && gramOf(p) !== Number(f.gram)) return false;
+      if (lm && f.gmin && gramOf(p) < Number(String(f.gmin).replace(',', '.'))) return false;
+      if (lm && f.gmax && gramOf(p) > Number(String(f.gmax).replace(',', '.'))) return false;
+      if (lm && f.kondisi && String(p.kondisi || '').trim() !== f.kondisi) return false;
+      if (lm && f.sert && sertOf(p) !== f.sert) return false;
+      if (f.cab && p.cabang !== f.cab && p.cabang !== 'keduanya' && p.cabang !== 'semua') return false;
       if (f.hideSold && p.status === 'Habis') return false;
-      if (q && (p.nama + ' ' + p.merek + ' ' + p.ram + ' ' + p.memori + ' ' + p.kondisi + ' ' + p.kategori).toLowerCase().indexOf(q) < 0) return false;
+      if (q && (p.nama + ' ' + p.merek + ' ' + p.kadar + ' ' + p.berat + ' ' + p.kondisi + ' ' + p.kategori + ' ' + p.kelengkapan).toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
     const sold = (a, b) => (a.status === 'Habis') - (b.status === 'Habis');
     if (f.sort === 'murah') list.sort((a, b) => sold(a, b) || a.harga - b.harga);
     else if (f.sort === 'mahal') list.sort((a, b) => sold(a, b) || b.harga - a.harga);
+    else if (f.sort === 'gkecil') list.sort((a, b) => sold(a, b) || gramOf(a) - gramOf(b));
+    else if (f.sort === 'gbesar') list.sort((a, b) => sold(a, b) || gramOf(b) - gramOf(a));
     else if (f.sort === 'baru') list.sort((a, b) => sold(a, b) || String(b.dibuat).localeCompare(String(a.dibuat)));
     else list.sort(sold);
     return list;
   }
-  const activeCount = () => (K.cab ? 1 : 0) + (K.sort ? 1 : 0) + (K.hideSold ? 1 : 0);
+  const activeCount = (f) => { f = f || K; return FKEYS[f.jenis === 'lm' ? 'lm' : 'perhiasan'].filter(k => f[k]).length; };
   const lblCls = t => /pedas|hot|spicy/i.test(t) ? 'hot' : /best|laris|terlaris/i.test(t) ? 'best' : /baru|new/i.test(t) ? 'new' : /promo|hemat|diskon/i.test(t) ? 'promo' : /chef|rekomen|favorit|khas/i.test(t) ? 'chef' : 'def';
   const lblIcon = t => ({ hot: 'local_fire_department', best: 'emoji_events', new: 'fiber_new', promo: 'sell', chef: 'workspace_premium', def: 'label' })[lblCls(t)];
   A.pcard = p => card(p);
   function card(p) {
     const sold = p.status === 'Habis', foto = (p.foto || [])[0];
     return '<article class="pcard' + (sold ? ' sold' : '') + '" data-p="' + esc(p.id) + '" tabindex="0" aria-label="' + esc(p.nama) + '">' +
-      '<div class="pimg">' + (foto ? '<img src="' + esc(img(foto, 500)) + '" alt="' + esc(p.nama) + '" loading="lazy" decoding="async">' : '<div style="display:flex;height:100%;align-items:center;justify-content:center;color:#c7c7cc">' + I('smartphone') + '</div>') +
-      (ON('kartu_badge') && p.kondisi ? '<span class="chip c-tl c-lbl lbl-' + lblCls(p.kondisi) + '">' + I(lblIcon(p.kondisi)) + esc(p.kondisi) + '</span>'
-        : '<span class="chip c-tl">' + I(p.cabang === 'keduanya' ? 'domain' : 'location_on') + esc(cabNama(p.cabang)) + '</span>') +
-      '<span class="chip c-br ' + (sold ? 'chip-no' : 'chip-ok') + '">' + (sold ? I('block') + esc(T('label_habis')) : esc(T('label_tersedia'))) + '</span>' +
-      (A.favBtn ? A.favBtn('p', p.id) : '') + '</div>' +
-      '<div class="pbody"><div class="pmeta ell">' + esc((ON('kartu_badge') ? [p.merek, p.cabang !== 'keduanya' ? cabNama(p.cabang) : ''] : [p.merek, p.kondisi]).filter(Boolean).join(' • ')) + '</div><h3 class="pname">' + esc(p.nama) + '</h3>' +
-      (A.emasChip ? A.emasChip(p) : '') + (p.garansi && !A.emasChip ? '<span class="chip">' + esc(p.garansi) + '</span>' : '') + '<div class="spacer"></div>' +
+      // foto dibiarkan bersih: hanya tombol favorit (+ tanda "Habis" bila stok habis). Detail label pindah ke bawah foto / halaman produk.
+      '<div class="pimg">' + (foto ? '<img src="' + esc(img(foto, 500)) + '" alt="' + esc(p.nama) + '" loading="lazy" decoding="async">' : '<div style="display:flex;height:100%;align-items:center;justify-content:center;color:#c7c7cc">' + I('diamond') + '</div>') +
+      (sold ? '<span class="p-sold">' + esc(T('label_habis')) + '</span>' : '') + (A.favBtn ? A.favBtn('p', p.id) : '') + '</div>' +
+      '<div class="pbody"><div class="pmeta ell">' + esc((isLM(p) ? [p.merek, gramOf(p) ? String(p.berat).replace('.', ',') + ' gr' : '', p.kondisi] : [p.kategori, p.kadar, gramOf(p) ? String(p.berat).replace('.', ',') + ' gr' : '']).filter(Boolean).join(' · ')) + '</div><h3 class="pname">' + esc(p.nama) + '</h3>' +
+      (ON('kartu_badge') && p.kondisi && !isLM(p) ? '<span class="p-lbl lbl-' + lblCls(p.kondisi) + '">' + I(lblIcon(p.kondisi)) + esc(p.kondisi) + '</span>' : '') + '<div class="spacer"></div>' +
       '<div class="strike">' + (p.harga_coret ? rp(p.harga_coret) : '') + '</div><div class="price">' + rp(p.harga) + (A.hargaSuffix ? A.hargaSuffix(p) : '') + '</div>' +
       (sold ? '<button class="btn btn-soft" data-ask="' + esc(p.id) + '">' + I('inventory_2') + esc(T('tombol_habis')) + '</button>'
         : p.tipe === 'sewa' ? '<a class="btn btn-amber" href="#/produk/' + encodeURIComponent(p.id) + '">' + I('event_available') + 'Sewa</a>'
@@ -264,7 +281,8 @@
       if (!ready(el, true)) return;
       if (param && param !== el.dataset.param) {                        // dari menu: #/katalog/k:Kategori atau #/katalog/q:kata
         el.dataset.param = param; const m = /^(k|q):(.*)$/.exec(param);
-        if (m) { if (m[1] === 'k') { K.kat = m[2]; K.q = ''; } else { K.q = m[2]; K.kat = ''; } K.n = PER; rerender = true; }
+        if (param === 'lm' || param === 'perhiasan') { K.jenis = param; K.kat = ''; K.q = ''; K.n = PER; rerender = true; }
+        else if (m) { if (m[1] === 'k') { if (isLMcat(m[2])) { K.jenis = 'lm'; K.kat = ''; } else { K.jenis = 'perhiasan'; K.kat = m[2]; } K.q = ''; } else { K.q = m[2]; K.kat = ''; } K.n = PER; rerender = true; }
       } else if (!param && el.dataset.param) { delete el.dataset.param; K.kat = ''; K.q = ''; K.n = PER; rerender = true; }   // filter dari tautan dilepas
       if (!el.dataset.built || rerender) build(el);
       renderGrid(el);
@@ -277,10 +295,9 @@
     const s = S();
     el.innerHTML = '<div class="wide">' +
       '<a class="back" href="#/">' + I('arrow_back') + 'Kembali ke Link Bio</a>' + demoNote() +
-      '<h1 class="kat-title">' + esc(s.katalog_judul || 'Katalog') + '</h1><p class="muted" style="margin:0">' + esc(s.katalog_sub || '') + '</p>' +
-      '<div class="kat-bar"><div class="kat-tools"><div class="search">' + I('search') + '<input type="search" placeholder="' + esc(T('katalog_cari')) + '" value="' + esc(K.q) + '" aria-label="Cari produk" data-q><button class="clr" data-clr hidden aria-label="Hapus">' + I('close') + '</button></div>' +
-      '<button class="btn-filter" data-filter aria-label="Filter & urutkan">' + I('tune') + '<span>Filter</span><b class="fbadge" data-fcount hidden></b></button></div>' +
-      '<div class="pills seg-pills" data-kat>' + CATS().map(c => '<button class="pill" data-v="' + esc(c) + '">' + esc(catLabel(c)) + ' <span class="cnt" data-cnt="' + esc(c) + '"></span></button>').join('') + '</div></div>' +
+      '<h1 class="kat-title" data-ktitle>' + esc(s.katalog_judul || 'Katalog') + '</h1><p class="muted" style="margin:0">' + esc(s.katalog_sub || '') + '</p>' +
+      '<div class="kat-bar">' + '<div class="jenis-tab" role="tablist" data-jenis><button role="tab" data-j="perhiasan">' + I('diamond') + '<span>Perhiasan</span><em data-jc="perhiasan"></em></button><button role="tab" data-j="lm">' + I('view_agenda') + '<span>Logam Mulia</span><em data-jc="lm"></em></button><i class="jt-ink"></i></div>' + '<div class="kat-tools"><div class="search">' + I('search') + '<input type="search" placeholder="' + esc(T('katalog_cari')) + '" value="' + esc(K.q) + '" aria-label="Cari produk" data-q><button class="clr" data-clr hidden aria-label="Hapus">' + I('close') + '</button></div>' +
+      '<button class="btn-filter icon-only" data-filter aria-label="Filter & urutkan" title="Filter & urutkan">' + I('tune') + '<b class="fbadge" data-fcount hidden></b></button></div></div>' +
       '<div class="kat-info"><span data-count></span><span class="row wrap" data-active></span></div>' +
       (ON('katalog_trust_tampil') ? '<div class="card trust"><span class="ic">' + I('verified') + '</span><div class="grow"><b style="font:700 14px var(--f-head)">' + esc(T('katalog_trust_judul')) + '</b><div class="muted small">' + esc(T('katalog_trust_sub')) + '</div></div></div>' : '') +
       '<div class="grid" data-grid></div><div class="more" data-more></div>' +
@@ -291,9 +308,9 @@
     inp.addEventListener('input', A.debounce(() => { K.q = inp.value; K.n = PER; clr.hidden = !K.q; renderGrid(el); }, 200));
     clr.onclick = () => { inp.value = ''; K.q = ''; clr.hidden = true; renderGrid(el); inp.focus(); };
     clr.hidden = !K.q;
-    el.querySelector('[data-kat]').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; K.kat = b.dataset.v; K.n = PER; renderGrid(el); };
+    el.querySelector('[data-jenis]').onclick = e => { const b = e.target.closest('[data-j]'); if (!b || b.dataset.j === K.jenis) return; K.jenis = b.dataset.j; FKEYS.lm.concat(FKEYS.perhiasan).forEach(k => K[k] = k === 'hideSold' ? false : ''); K.n = PER; renderGrid(el); };
     el.querySelector('[data-filter]').onclick = () => filterSheet(el);
-    el.querySelector('[data-active]').onclick = e => { const x = e.target.closest('[data-rm]'); if (!x) return; if (x.dataset.rm === 'cab') K.cab = ''; if (x.dataset.rm === 'sort') K.sort = ''; if (x.dataset.rm === 'sold') K.hideSold = false; renderGrid(el); };
+    el.querySelector('[data-active]').onclick = e => { const x = e.target.closest('[data-rm]'); if (!x) return; const k = x.dataset.rm; K[k] = k === 'hideSold' ? false : ''; if (k === 'gmin') K.gmax = ''; renderGrid(el); };
     el.querySelectorAll('[data-cs]').forEach(b => b.onclick = () => A.openWa(b.dataset.cs, hai(b.dataset.cs) + 'saya mencari tipe HP: '));
     el.querySelector('[data-grid]').addEventListener('click', e => {
       const o = e.target.closest('[data-order]'), a = e.target.closest('[data-ask]'), c = e.target.closest('[data-p]');
@@ -304,38 +321,55 @@
     el.querySelector('[data-grid]').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.p) openDetail(e.target.dataset.p); });
   }
   function filterSheet(el) {
-    const f = Object.assign({}, K);
-    const o = A.sheet('<div class="fsheet">' +
-      '<h4>' + esc(T('label_lokasi_filter')) + '</h4><div class="opt-grid" data-g="cab">' + [['', T('label_semua_cabang')]].concat(A.branches().map(b => [b.id, cabNama(b.id)])).map(x => '<button class="opt" data-v="' + x[0] + '">' + esc(x[1]) + '</button>').join('') + '</div>' +
-      '<h4>Kategori</h4><div class="opt-grid" data-g="kat">' + CATS().map(c => '<button class="opt" data-v="' + esc(c) + '">' + esc(catLabel(c)) + '</button>').join('') + '</div>' +
-      '<h4>Urutkan</h4><div class="opt-grid" data-g="sort">' + SORTS.map(x => '<button class="opt" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
+    const f = Object.assign({}, K), lm = f.jenis === 'lm', base = (A.pub.products || []).filter(p => isLM(p) === lm);
+    const grp = (judul, key, opts, lbl) => opts.length ? '<h4>' + judul + '</h4><div class="opt-grid" data-g="' + key + '">' + [['', 'Semua']].concat(opts.map(o => Array.isArray(o) ? o : [o, lbl ? lbl(o) : o])).map(x => '<button class="opt" data-v="' + esc(x[0]) + '">' + esc(x[1]) + '</button>').join('') + '</div>' : '';
+    const cabs = A.branches().length > 1 ? grp(esc(T('label_lokasi_filter')), 'cab', A.branches().map(b => [b.id, cabNama(b.id)])) : '';
+    const grams = [...new Set(base.map(gramOf).filter(Boolean))].sort((a, b) => a - b).map(g => [String(g), String(g).replace('.', ',') + ' gr']);
+    const body = lm
+      ? grp('Merek', 'merek', uniq(base.map(p => p.merek)).sort()) + grp('Gramasi', 'gram', grams) +
+        '<h4>Rentang berat</h4><div class="g-range"><label><span>Dari</span><input class="inp" inputmode="decimal" data-gmin placeholder="0,5" value="' + esc(f.gmin) + '"><em>gr</em></label><span>–</span><label><span>Sampai</span><input class="inp" inputmode="decimal" data-gmax placeholder="100" value="' + esc(f.gmax) + '"><em>gr</em></label></div>' +
+        grp('Kondisi', 'kondisi', uniq(base.map(p => p.kondisi))) + grp('Sertifikat / kemasan', 'sert', uniq(base.map(sertOf))) + cabs +
+        '<h4>Urutkan</h4><div class="opt-grid" data-g="sort">' + SORTS_LM.map(x => '<button class="opt" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>'
+      : grp('Kategori', 'kat', A.kategori().filter(c => !isLMcat(c) && base.some(p => p.kategori === c))) + grp('Kadar', 'kadar', uniq(base.map(p => p.kadar))) + cabs +
+        '<h4>Urutkan</h4><div class="opt-grid" data-g="sort">' + SORTS.map(x => '<button class="opt" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
+    const o = A.sheet('<div class="fsheet">' + body +
       '<label class="row fswitch"><span class="grow"><b>Sembunyikan stok habis</b></span><span class="switch"><input type="checkbox" data-sold' + (f.hideSold ? ' checked' : '') + '><i></i></span></label>' +
-      '<div class="row mt16"><button class="btn btn-ghost" data-reset>Reset</button><button class="btn btn-ink grow" data-apply></button></div></div>', { title: 'Filter & Urutkan' });
+      '<div class="row mt16 fs-act"><button class="btn btn-ghost" data-reset>Reset</button><button class="btn btn-ink grow" data-apply></button></div></div>', { title: lm ? 'Filter Logam Mulia' : 'Filter Perhiasan' });
     const sync = () => {
-      o.querySelectorAll('[data-g]').forEach(g => g.querySelectorAll('.opt').forEach(b => b.classList.toggle('on', b.dataset.v === f[g.dataset.g])));
-      o.querySelector('[data-apply]').textContent = 'Tampilkan ' + filtered(f).length + ' ' + T('kata_produk');
+      o.querySelectorAll('[data-g]').forEach(g => g.querySelectorAll('.opt').forEach(b => b.classList.toggle('on', b.dataset.v === String(f[g.dataset.g] || ''))));
+      o.querySelector('[data-apply]').textContent = 'Tampilkan ' + filtered(f).length + ' ' + (lm ? 'logam mulia' : T('kata_produk'));
     };
     o.addEventListener('click', e => {
-      const b = e.target.closest('.opt'); if (b) { f[b.closest('[data-g]').dataset.g] = b.dataset.v; sync(); }
-      if (e.target.closest('[data-reset]')) { f.cab = ''; f.kat = ''; f.sort = ''; f.hideSold = false; o.querySelector('[data-sold]').checked = false; sync(); }
-      if (e.target.closest('[data-apply]')) { Object.assign(K, { cab: f.cab, kat: f.kat, sort: f.sort, hideSold: f.hideSold, n: PER }); o.close(); renderGrid(el); }
+      const b = e.target.closest('.opt'); if (b) { f[b.closest('[data-g]').dataset.g] = b.dataset.v; if (b.closest('[data-g="gram"]')) { f.gmin = ''; f.gmax = ''; const a1 = o.querySelector('[data-gmin]'), a2 = o.querySelector('[data-gmax]'); if (a1) a1.value = a2.value = ''; } sync(); }
+      if (e.target.closest('[data-reset]')) { FKEYS[lm ? 'lm' : 'perhiasan'].forEach(k => f[k] = k === 'hideSold' ? false : ''); o.querySelector('[data-sold]').checked = false; o.querySelectorAll('[data-gmin],[data-gmax]').forEach(x => x.value = ''); sync(); }
+      if (e.target.closest('[data-apply]')) { FKEYS[lm ? 'lm' : 'perhiasan'].forEach(k => K[k] = f[k]); K.n = PER; o.close(); renderGrid(el); }
     });
+    o.querySelectorAll('[data-gmin],[data-gmax]').forEach(x => x.oninput = () => { f[x.hasAttribute('data-gmin') ? 'gmin' : 'gmax'] = x.value.replace(/[^\d.,]/g, ''); if (f.gmin || f.gmax) f.gram = ''; sync(); });
     o.querySelector('[data-sold]').onchange = e => { f.hideSold = e.target.checked; sync(); };
     sync();
   }
   function openDetail(id) { K.scroll = window.scrollY; A.go('produk/' + encodeURIComponent(id)); }
   function renderGrid(el) {
     const list = filtered(), grid = el.querySelector('[data-grid]'), more = el.querySelector('[data-more]');
-    el.querySelectorAll('[data-kat] .pill').forEach(b => b.classList.toggle('on', b.dataset.v === K.kat));
-    const all = (A.pub.products || []).filter(p => !K.cab || p.cabang === K.cab || p.cabang === 'keduanya');
-    el.querySelectorAll('[data-cnt]').forEach(s => { const c = s.dataset.cnt; s.textContent = all.filter(p => !c || p.kategori === c).length; });
+    el.querySelectorAll('[data-j]').forEach(b => b.classList.toggle('on', b.dataset.j === K.jenis));
+    const jt = el.querySelector('[data-jenis]'); if (jt) jt.dataset.on = K.jenis;
+    const kt = el.querySelector('[data-ktitle]'); if (kt) kt.textContent = K.jenis === 'lm' ? (T('katalog_judul_lm') || 'Katalog Logam Mulia') : (S().katalog_judul || 'Katalog');
+    const semua = A.pub.products || []; el.querySelectorAll('[data-jc]').forEach(x => { x.textContent = semua.filter(p => isLM(p) === (x.dataset.jc === 'lm')).length; });
     const n = activeCount(), badge = el.querySelector('[data-fcount]'); badge.hidden = !n; badge.textContent = n;
     el.querySelector('[data-filter]').classList.toggle('on', !!n);
-    el.querySelector('[data-count]').textContent = list.length + ' ' + T('kata_produk');
-    el.querySelector('[data-active]').innerHTML = (K.cab ? '<button class="chip chip-ink" data-rm="cab">' + I('location_on') + cabNama(K.cab) + ' ' + I('close') + '</button>' : '') +
-      (K.sort ? '<button class="chip chip-ink" data-rm="sort">' + SORTS.find(x => x[0] === K.sort)[1] + ' ' + I('close') + '</button>' : '') +
-      (K.hideSold ? '<button class="chip chip-ink" data-rm="sold">Tanpa stok habis ' + I('close') + '</button>' : '');
-    if (!list.length) { grid.innerHTML = '<div class="empty" style="grid-column:1/-1">' + I('search_off') + '<h3 class="mt8">Produk tidak ditemukan</h3><p>Coba kata kunci lain atau ubah filter.</p><button class="btn btn-ghost btn-sm" data-reset>Reset pencarian</button></div>'; more.innerHTML = ''; grid.querySelector('[data-reset]').onclick = () => { Object.assign(K, { q: '', kat: '', cab: '', sort: '', hideSold: false }); el.querySelector('[data-q]').value = ''; renderGrid(el); }; return; }
+    el.querySelector('[data-count]').textContent = list.length + ' ' + (K.jenis === 'lm' ? 'logam mulia' : T('kata_produk'));
+    const ch = (k, t) => '<button class="chip chip-ink" data-rm="' + k + '">' + esc(t) + ' ' + I('close') + '</button>';
+    el.querySelector('[data-active]').innerHTML = (K.kat ? ch('kat', K.kat) : '') + (K.kadar ? ch('kadar', K.kadar) : '') + (K.merek ? ch('merek', K.merek) : '') + (K.gram ? ch('gram', String(K.gram).replace('.', ',') + ' gr') : '') +
+      (K.gmin || K.gmax ? ch('gmin', (K.gmin || '0') + '–' + (K.gmax || '∞') + ' gr') : '') + (K.kondisi ? ch('kondisi', K.kondisi) : '') + (K.sert ? ch('sert', K.sert) : '') + (K.cab ? ch('cab', cabNama(K.cab)) : '') +
+      (K.sort ? ch('sort', (SORTS_LM.find(x => x[0] === K.sort) || ['', ''])[1]) : '') + (K.hideSold ? ch('hideSold', 'Tanpa stok habis') : '');
+    if (!list.length) {
+      const kosongLM = K.jenis === 'lm' && !(A.pub.products || []).some(isLM);
+      grid.innerHTML = '<div class="empty" style="grid-column:1/-1">' + I(kosongLM ? 'view_agenda' : 'search_off') + '<h3 class="mt8">' + (kosongLM ? 'Stok logam mulia ditanyakan langsung' : 'Produk tidak ditemukan') + '</h3><p>' + (kosongLM ? 'Hubungi admin untuk stok & harga logam mulia (Antam, UBS, dll.) hari ini.' : 'Coba kata kunci lain atau ubah filter.') + '</p>' +
+        (kosongLM ? '<button class="btn btn-wa btn-sm" data-lmwa>' + I('chat', 'fill') + 'Tanya stok logam mulia</button>' : '<button class="btn btn-ghost btn-sm" data-reset>Reset pencarian</button>') + '</div>'; more.innerHTML = '';
+      const rs = grid.querySelector('[data-reset]'); if (rs) rs.onclick = () => { FKEYS.lm.concat(FKEYS.perhiasan).forEach(k => K[k] = k === 'hideSold' ? false : ''); K.q = ''; el.querySelector('[data-q]').value = ''; renderGrid(el); };
+      const lw = grid.querySelector('[data-lmwa]'); if (lw) lw.onclick = () => A.pickBranch(b => hai(b.id) + 'saya ingin menanyakan stok & harga logam mulia hari ini.');
+      return;
+    }
     grid.innerHTML = list.slice(0, K.n).map(card).join('');
     more.innerHTML = (list.length > K.n ? '<button class="btn btn-ghost" data-m style="min-width:240px">' + I('sync') + 'Muat Lebih Banyak</button>' : '') + '<span class="muted small">Menampilkan ' + Math.min(K.n, list.length) + ' dari ' + list.length + ' ' + esc(T('kata_produk')) + '</span>';
     const m = more.querySelector('[data-m]'); if (m) m.onclick = () => { K.n += PER; renderGrid(el); };
@@ -561,7 +595,7 @@
       const ctaLabel = sold ? 'Tanya Ketersediaan via WhatsApp' : T('detail_tombol') + (p.cabang === 'keduanya' ? '' : ' · ' + cabNama(p.cabang));
       el.innerHTML = '<div class="wide"><div class="row" style="justify-content:space-between"><a class="back" href="#/katalog" data-back>' + I('arrow_back') + 'Kembali ke Katalog</a><span class="row" style="gap:6px">' + (A.favBtn ? A.favBtn('p', p.id, 1) : '') + '<button class="icon-btn" data-share aria-label="Bagikan">' + I('share') + '</button></span></div>' +
         '<div class="det mt12"><div class="card gal"><div class="gal-track" data-gal>' + foto.map((f, i) => f ? '<img src="' + esc(img(f, 1000)) + '" alt="' + esc(p.nama) + ' foto ' + (i + 1) + '"' + (i ? ' loading="lazy"' : '') + '>' : '<div style="flex:0 0 100%;display:flex;align-items:center;justify-content:center;color:#c7c7cc">' + I('smartphone') + '</div>').join('') + '</div>' +
-        '<span class="chip badge ' + (sold ? 'chip-no' : 'chip-ok') + '">' + (sold ? esc(T('tombol_habis')) : I('check_circle') + esc(T('label_tersedia'))) + '</span>' + (foto.length > 1 ? '<span class="cnt" data-cnt>1 / ' + foto.length + '</span>' : '') +
+        (sold ? '<span class="p-sold">' + esc(T('label_habis')) + '</span>' : '') + (foto.length > 1 ? '<span class="cnt" data-cnt>1 / ' + foto.length + '</span>' : '') +
         (foto.length > 1 ? '<div class="thumbs">' + foto.map((f, i) => '<button data-th="' + i + '"' + (i ? '' : ' class="on"') + ' aria-label="Foto ' + (i + 1) + '"><img src="' + esc(img(f, 160)) + '" alt="" loading="lazy"></button>').join('') + '</div>' : '') + '</div>' +
         '<div><div class="card pad"><div class="row wrap"><span class="chip ' + (sold ? 'chip-no' : 'chip-ok') + '">' + I(sold ? 'block' : 'check_circle') + esc(sold ? T('label_habis') : T('label_tersedia')) + ' · ' + esc(p.kategori) + '</span>' +
         '<span class="chip chip-amber">' + I('location_on') + esc(cabNama(p.cabang)) + '</span></div>' +

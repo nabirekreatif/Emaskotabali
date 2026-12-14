@@ -337,7 +337,7 @@
   const prodFilter = { q: '', kat: '', cab: '', status: '' };
   const PROD_SPEC = () => [
     { k: 'nama', t: 'Nama ' + T('kata_produk'), req: 1, max: 120 },
-    { k: 'merek', t: T('label_merek'), half: 1 }, { k: 'kategori', t: 'Kategori', type: 'select', opts: A.kategori(), half: 1 },
+    { k: 'merek', t: T('label_merek'), half: 1, hint: 'Logam mulia: Antam, UBS, Galeri 24, Lotus Archi… (jadi pilihan filter)' }, { k: 'kategori', t: 'Kategori', type: 'select', opts: A.kategori(), half: 1 },
     { k: 'tipe', t: 'Jenis produk', type: 'select', opts: [['jual', 'Dijual'], ['sewa', 'Disewakan (rental)']], half: 1 },
     { k: 'jenis_logam', t: 'Logam', type: 'select', opts: [['emas', 'Emas'], ['perak', 'Perak'], ['non', 'Bukan logam mulia']], half: 1 },
     { k: 'kadar', t: 'Kadar', type: 'select', opts: [['', '— tanpa kadar —']].concat(((B().emas || {}).kadar || []).map(k => [k.kode, k.kode + ' · ' + k.nama])), half: 1 },
@@ -352,8 +352,8 @@
     { sec: 'Detail' },
     { k: 'ram', t: T('label_ram'), half: 1 }, { k: 'memori', t: T('label_memori'), half: 1 },
     { k: 'warna', t: T('label_warna'), hint: 'Pisahkan dengan koma' },
-    { k: 'kondisi', t: T('label_kondisi'), half: 1, hint: A.on_('kartu_badge') ? 'Tampil sebagai label di kartu (mis. Best Seller, Pedas, Baru, Promo)' : '' }, { k: 'garansi', t: T('label_garansi'), half: 1 },
-    { k: 'kelengkapan', t: T('label_kelengkapan'), type: 'textarea', rows: 2, hint: 'Pisahkan dengan koma' },
+    { k: 'kondisi', t: T('label_kondisi'), half: 1, hint: 'Perhiasan: label kecil di bawah foto (Best Seller, Baru, Promo). Logam mulia: kondisi untuk filter (Baru segel, Bekas)' }, { k: 'garansi', t: T('label_garansi'), half: 1 },
+    { k: 'kelengkapan', t: T('label_kelengkapan'), type: 'textarea', rows: 2, hint: 'Pisahkan dengan koma. Logam mulia: isi pertama = sertifikat/kemasan, mis. Sertifikat CertiEye, Kemasan segel' },
     { k: 'cabang', t: 'Lokasi / cabang', type: 'select', opts: isSA() ? branchOpts().concat([['keduanya', T('label_semua_cabang')]]) : [[A.user.cabang, cabNama(A.user.cabang)]], ro: !isSA(), half: 1 },
     { k: 'status', t: 'Status stok', type: 'select', opts: [['Tersedia', T('label_tersedia')], ['Habis', T('label_habis')]], half: 1 },
     { k: 'deskripsi', t: 'Deskripsi', type: 'textarea', rows: 3 },
@@ -885,7 +885,7 @@
       '<div class="hint">Harga jual & buyback setiap kadar dihitung dari harga murni ini (kemurnian × harga murni ± persen). Bisa juga diisi manual per kadar di tabel bawah.</div></div>' +
       (sa ? '<div class="f mt12" data-api><div class="fld"><label>API key GoldAPI.io</label><input name="key" type="password" autocomplete="off" placeholder="' + esc(cfg.adaKey ? 'Tersimpan: ' + cfg.key + ' (kosongkan bila tidak diganti)' : 'Tempel API key dari goldapi.io') + '"><div class="hint">Disimpan aman di server (Script Properties), tidak pernah tampil utuh di browser.' + (cfg.adaKey ? ' <a href="#" data-delkey style="color:var(--danger);font-weight:600">Hapus key</a>' : '') + '</div></div>' +
         '<div class="f2"><div class="fld"><label>Perbarui harga otomatis</label><select name="interval"><option value="jadwal"' + (cfg.jam_update ? ' selected' : '') + '>Pada jam tertentu (tetap 24 jam)</option>' + [1, 2, 3, 6, 12, 24].map(x => '<option value="' + x + '"' + (!cfg.jam_update && String(x) === String(cfg.interval) ? ' selected' : '') + '>Setiap ' + x + ' jam</option>').join('') + '</select></div>' +
-        '<div class="fld" data-jamfld' + (cfg.jam_update ? '' : ' hidden') + '><label>Jam update (WITA)</label><input name="jam_update" placeholder="09:00" value="' + esc(cfg.jam_update || '09:00') + '"><div class="hint">Harga diambil pada jam ini lalu <b>tidak berubah sampai besok</b> di jam yang sama. Bisa lebih dari satu: 09:00, 15:00</div></div></div>' +
+        '<div class="fld" data-jamfld' + (cfg.jam_update ? '' : ' hidden') + '><label>Jam update (waktu toko)</label><input name="jam_update" placeholder="09:00" value="' + esc(cfg.jam_update || '09:00') + '"><div class="hint">Harga diambil pada jam ini lalu <b>tidak berubah sampai besok</b> di jam yang sama. Bisa lebih dari satu: 09:00, 15:00</div></div></div>' +
         '<button type="button" class="btn btn-ghost btn-block" data-ambil>' + I('sync') + 'Ambil harga sekarang</button>' +
         '<div class="note amber">' + I('info') + '<div>Paket gratis GoldAPI dibatasi jumlah permintaan per bulan (±100). Sekali sehari (mis. jam 09:00) atau tiap 6–12 jam paling aman. Harga dari API = harga pasar dunia; atur selisih toko lewat kolom <b>Markup jual</b> & <b>Potongan buyback</b>.</div></div></div>' : '') +
       '</div>' +
